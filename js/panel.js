@@ -316,6 +316,24 @@ function vSitio(){
   const url=guardado.hero_imagen||'';
   if(url&&url.indexOf(C.SUPABASE_URL)===0)vista.src=url;else vista.hidden=true;
   const arch=el('input',{type:'file',accept:'image/*',name:'img'});
+ const SERV=[['servicio1_imagen','Servicio 1 (azul, 100%)'],['servicio2_imagen','Servicio 2 (dorado, COD)'],['servicio3_imagen','Servicio 3 (azul oscuro, 1:1)']];
+ const archS={},vistaS={};
+ const secS=el('div',null,el('h3',null,'Im\u00e1genes de servicios (m\u00e1ximo 3 MB, horizontal, 1600 x 800 px)'));
+ SERV.forEach(function(s){
+  const inp=el('input',{type:'file',accept:'image/*'});
+  const pv=el('img',{class:'prod',alt:s[1],style:'max-width:260px'});
+  const u=guardado[s[0]]||'';
+  if(u&&u.indexOf(C.SUPABASE_URL)===0)pv.src=u;else pv.hidden=true;
+  const q=el('button',{class:'btn',type:'button',style:'background:#fff;margin-top:8px'},'Quitar imagen');
+  q.addEventListener('click',async function(){
+   const r=await db.from('contenido').delete().eq('clave',s[0]);
+   if(r.error){aviso('No se pudo quitar la imagen: '+r.error.message);return}
+   delete guardado[s[0]];pv.hidden=true;inp.value='';
+   aviso('Imagen quitada. El bloque vuelve a su dise\u00f1o original.',true);
+  });
+  archS[s[0]]=inp;vistaS[s[0]]=pv;
+  secS.append(el('div',{style:'margin:14px 0'},el('label',null,s[1],inp),pv,q));
+ });
   const m=el('div',{class:'msg'});
   const aviso=(t,ok)=>{m.textContent=t;m.className='msg '+(ok?'ok':'err')};
   const guardar=el('button',{class:'btn',type:'submit'},'Guardar cambios');
@@ -324,7 +342,7 @@ function vSitio(){
    el('h3',null,'Textos'),g,
    el('h3',null,'Imagen del banner (m\u00e1ximo 3 MB, horizontal, 2400 x 1000 px)'),
    el('label',null,'Subir o reemplazar imagen',arch),vista,
-   m,guardar,reset
+   secS,m,guardar,reset
   );
   f.addEventListener('submit',async e=>{
    e.preventDefault();
@@ -334,6 +352,18 @@ function vSitio(){
    for(const k in ent){
     const v=ent[k].value.trim();
     if(v&&v!==actual(k))filas.push({clave:k,valor:v,updated_at:ahora});
+   }
+   const nuevasS=[];
+   for(const s of SERV){
+    const fs=archS[s[0]].files[0];
+    if(!fs)continue;
+    if(!fs.type.startsWith('image/')||fs.size>3e6){aviso('La imagen de '+s[1]+' debe ser una imagen de m\u00e1ximo 3 MB.');guardar.disabled=false;return}
+    const rt='servicios/'+s[0]+'-'+Date.now()+'-'+fs.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+    const us=await db.storage.from('sitio').upload(rt,fs,{contentType:fs.type});
+    if(us.error){aviso('No se pudo subir la imagen de '+s[1]+': '+us.error.message);guardar.disabled=false;return}
+    const u2=db.storage.from('sitio').getPublicUrl(rt).data.publicUrl;
+    filas.push({clave:s[0],valor:u2,updated_at:ahora});
+    nuevasS.push([s[0],u2]);
    }
    const file=arch.files[0];
    let nueva='';

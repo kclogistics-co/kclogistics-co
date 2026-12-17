@@ -19,6 +19,15 @@ try{
     e.style.backgroundPosition='center';
    }
   });
+ document.querySelectorAll('[data-kc-img]').forEach(function(e){
+   const v=m[e.getAttribute('data-kc-img')];
+   if(typeof v==='string'&&v.indexOf(C.SUPABASE_URL)===0){
+    const c=e.classList.contains('v2')?'233,169,0':'7,29,73';
+    e.style.backgroundImage='linear-gradient(90deg,rgba('+c+',.92) 0%,rgba('+c+',.7) 45%,rgba('+c+',.15) 100%),url("'+encodeURI(v)+'")';
+    e.style.backgroundSize='cover';
+    e.style.backgroundPosition='center';
+   }
+  });
  }).catch(function(){});
 }catch(e){}
 })();
