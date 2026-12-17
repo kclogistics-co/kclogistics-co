@@ -273,6 +273,97 @@ function vComisiones(){
  ];
 }
 
+function vSitio(){
+ const CAMPOS=[
+  ['hero_etiqueta','Etiqueta del banner','t'],
+  ['hero_titulo','T\u00edtulo del banner','t'],
+  ['hero_texto','Texto del banner','a'],
+  ['hero_imagen','Imagen del banner','i'],
+  ['servicios_titulo','T\u00edtulo de servicios','t'],
+  ['servicios_texto','Texto de servicios','a'],
+  ['paso1_titulo','Servicio 1: t\u00edtulo','t'],
+  ['paso2_titulo','Servicio 2: t\u00edtulo','t'],
+  ['paso3_titulo','Servicio 3: t\u00edtulo','t'],
+  ['cobertura_titulo','T\u00edtulo de cobertura','t'],
+  ['cobertura_ciudades','Ciudades de cobertura','t'],
+  ['pedido_titulo','T\u00edtulo de crear pedido','t'],
+  ['pedido_texto','Texto de crear pedido','a'],
+  ['faq_titulo','T\u00edtulo de preguntas frecuentes','t'],
+  ['cta_titulo','T\u00edtulo de cierre','t'],
+  ['cta_texto','Texto de cierre','a']
+ ];
+ const zona=el('div',null,el('p',{class:'vacio'},'Cargando contenido...'));
+ (async()=>{
+  const rc=await db.from('contenido').select('clave,valor');
+  let html='';
+  try{html=await (await fetch('index.html',{cache:'no-store'})).text()}catch(e){}
+  const pagina=new DOMParser().parseFromString(html,'text/html');
+  const guardado={};
+  (rc.data||[]).forEach(x=>{guardado[x.clave]=x.valor});
+  const base=k=>{const n=pagina.querySelector('[data-kc="'+k+'"]');return n?n.textContent.trim():''};
+  const actual=k=>guardado[k]!==undefined?guardado[k]:base(k);
+  const f=el('form',{class:'fa'});
+  const g=el('div',{class:'g2'});
+  const ent={};
+  CAMPOS.filter(c=>c[2]!=='i').forEach(c=>{
+   const i=el(c[2]==='a'?'textarea':'input',{name:c[0]});
+   if(c[2]==='a')i.rows=3;
+   i.value=actual(c[0]);
+   ent[c[0]]=i;
+   g.append(el('label',{class:'full'},c[1],i));
+  });
+  const vista=el('img',{class:'prod',alt:'Imagen del banner',style:'max-width:360px'});
+  const url=guardado.hero_imagen||'';
+  if(url&&url.indexOf(C.SUPABASE_URL)===0)vista.src=url;else vista.hidden=true;
+  const arch=el('input',{type:'file',accept:'image/*',name:'img'});
+  const m=el('div',{class:'msg'});
+  const aviso=(t,ok)=>{m.textContent=t;m.className='msg '+(ok?'ok':'err')};
+  const guardar=el('button',{class:'btn',type:'submit'},'Guardar cambios');
+  const reset=el('button',{class:'btn',type:'button',style:'background:#fff;margin-left:10px'},'Restablecer todo al original');
+  f.append(
+   el('h3',null,'Textos'),g,
+   el('h3',null,'Imagen del banner (m\u00e1ximo 3 MB, horizontal, 2400 x 1000 px)'),
+   el('label',null,'Subir o reemplazar imagen',arch),vista,
+   m,guardar,reset
+  );
+  f.addEventListener('submit',async e=>{
+   e.preventDefault();
+   guardar.disabled=true;
+   const filas=[];
+   const ahora=new Date().toISOString();
+   for(const k in ent){
+    const v=ent[k].value.trim();
+    if(v&&v!==actual(k))filas.push({clave:k,valor:v,updated_at:ahora});
+   }
+   const file=arch.files[0];
+   let nueva='';
+   if(file){
+    if(!file.type.startsWith('image/')){aviso('El archivo debe ser una imagen.');guardar.disabled=false;return}
+    if(file.size>3e6){aviso('La imagen supera los 3 MB.');guardar.disabled=false;return}
+    const ruta='banner/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+    const up=await db.storage.from('sitio').upload(ruta,file,{contentType:file.type});
+    if(up.error){aviso('No se pudo subir la imagen: '+up.error.message);guardar.disabled=false;return}
+    nueva=db.storage.from('sitio').getPublicUrl(ruta).data.publicUrl;
+    filas.push({clave:'hero_imagen',valor:nueva,updated_at:ahora});
+   }
+   if(!filas.length){aviso('No hay cambios para guardar.',true);guardar.disabled=false;return}
+   const r=await db.from('contenido').upsert(filas);
+   guardar.disabled=false;
+   if(r.error){aviso('No se pudo guardar: '+r.error.message);return}
+   filas.forEach(x=>{guardado[x.clave]=x.valor});
+   if(nueva){vista.src=nueva;vista.hidden=false;arch.value=''}
+   aviso('Cambios guardados. Ya se ven en la p\u00e1gina principal al recargarla.',true);
+  });
+  reset.addEventListener('click',async()=>{
+   if(!confirm('Se borrar\u00e1n todos los cambios y la p\u00e1gina volver\u00e1 a sus textos originales. \u00bfContinuar?'))return;
+   const r=await db.from('contenido').delete().neq('clave','');
+   if(r.error){aviso('No se pudo restablecer: '+r.error.message);return}
+   render();
+  });
+  zona.replaceChildren(f);
+ })();
+ return caja('Contenido de la p\u00e1gina principal',zona);
+}
 const TIT={
  resumen:['Resumen','Vista general de tu operación'],
  pedidos:['Pedidos','Busca, filtra y revisa cada envío'],
@@ -280,11 +371,11 @@ const TIT={
  usuarios:['Usuarios','Vendedores y administradores registrados'],
  comisiones:['Comisiones','Lo que ha ganado K&C por pedidos entregados']
 };
-const VISTAS={resumen:vResumen,pedidos:vPedidos,nuevo:vNuevo,usuarios:vUsuarios,comisiones:vComisiones};
+const VISTAS={sitio:vSitio,resumen:vResumen,pedidos:vPedidos,nuevo:vNuevo,usuarios:vUsuarios,comisiones:vComisiones};
 
 function items(){
  return admin
-  ?[['resumen','Resumen'],['pedidos','Pedidos'],['usuarios','Usuarios'],['comisiones','Comisiones']]
+  ?[['resumen','Resumen'],['pedidos','Pedidos'],['usuarios','Usuarios'],['comisiones','Comisiones'],['sitio','Sitio web']]
   :[['resumen','Resumen'],['pedidos','Mis pedidos'],['nuevo','Nuevo pedido']];
 }
 

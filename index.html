@@ -21,12 +21,12 @@
  </div>
 </header>
 
-<div class="hero" id="inicio">
+<div class="hero" id="inicio" data-kc-bg="hero_imagen">
  <div class="hero-in">
   <div>
-   <div class="tag"><i></i>Logística para Colombia</div>
-   <h1>Tu aliado logístico de puerta a puerta.</h1>
-   <p>Tecnología y acompañamiento para mover tu negocio. Gestiona tus envíos, organiza tus pedidos y ofrece pago contra entrega desde una sola plataforma.</p>
+   <div class="tag"><i></i><span data-kc="hero_etiqueta">Logística para Colombia</span></div>
+   <h1 data-kc="hero_titulo">Tu aliado logístico de puerta a puerta.</h1>
+   <p data-kc="hero_texto">Tecnología y acompañamiento para mover tu negocio. Gestiona tus envíos, organiza tus pedidos y ofrece pago contra entrega desde una sola plataforma.</p>
    <div class="acts"><button class="btn" onclick="KC.go('pedido')">Crear un envío</button><button class="btn line" onclick="KC.go('servicios')">Conocer servicios</button></div>
   </div>
   <div class="track">
@@ -47,16 +47,16 @@
 
 <section class="chain" id="servicios">
  <div class="wrap">
-  <h2>Tu operación de envíos en un solo lugar</h2>
-  <p class="lead">Desde que tu cliente compra hasta que recibe el paquete, gestionamos cada etapa con seguimiento y acompañamiento cercano.</p>
+  <h2 data-kc="servicios_titulo">Tu operación de envíos en un solo lugar</h2>
+  <p class="lead" data-kc="servicios_texto">Desde que tu cliente compra hasta que recibe el paquete, gestionamos cada etapa con seguimiento y acompañamiento cercano.</p>
   <div class="timeline">
-   <div class="step"><div class="txt"><div class="pill">Envíos <b>nacionales</b></div><h3>De Pereira a todo el país</h3><p>Registra tus pedidos y los enviamos a diferentes ciudades de Colombia con operadores aliados.</p>
+   <div class="step"><div class="txt"><div class="pill">Envíos <b>nacionales</b></div><h3 data-kc="paso1_titulo">De Pereira a todo el país</h3><p>Registra tus pedidos y los enviamos a diferentes ciudades de Colombia con operadores aliados.</p>
     <ul class="ft"><li><b>Recogida</b> <span>en la ciudad de origen</span></li><li><b>Código de seguimiento</b> <span>para cada pedido</span></li><li><b>Estados claros</b> <span>de la recogida a la entrega</span></li></ul><button class="btn out" onclick="KC.go('pedido')">Crear envío</button></div>
     <div class="vis v1"><b>100%</b><span>de tus pedidos con código y estado consultable</span></div></div>
-   <div class="step"><div class="txt"><div class="pill">Pago <b>contra entrega</b></div><h3>Vende más, cobra al entregar</h3><p>Tus clientes pagan cuando reciben el producto. Defines el valor a recaudar en cada pedido.</p>
+   <div class="step"><div class="txt"><div class="pill">Pago <b>contra entrega</b></div><h3 data-kc="paso2_titulo">Vende más, cobra al entregar</h3><p>Tus clientes pagan cuando reciben el producto. Defines el valor a recaudar en cada pedido.</p>
     <ul class="ft"><li><b>Valor a recaudar</b> <span>por pedido</span></li><li><b>Control de recaudos</b> <span>sujeto a acuerdos operativos</span></li></ul><button class="btn out" onclick="KC.go('pedido')">Ofrecer contra entrega</button></div>
     <div class="vis v2"><b>COD</b><span>Más confianza para quien compra por primera vez</span></div></div>
-   <div class="step"><div class="txt"><div class="pill">Operación <b>a medida</b></div><h3>Para tu tienda o tu empresa</h3><p>Emprendedores, tiendas virtuales y empresas: ajustamos el servicio a tu volumen y tu tipo de producto.</p>
+   <div class="step"><div class="txt"><div class="pill">Operación <b>a medida</b></div><h3 data-kc="paso3_titulo">Para tu tienda o tu empresa</h3><p>Emprendedores, tiendas virtuales y empresas: ajustamos el servicio a tu volumen y tu tipo de producto.</p>
     <ul class="ft"><li><b>Acompañamiento</b> <span>cercano por WhatsApp</span></li><li><b>Pedidos organizados</b> <span>en un panel de gestión</span></li></ul><button class="btn out" onclick="KC.abrir('register')">Crear mi cuenta</button></div>
     <div class="vis v3"><b>1:1</b><span>Un equipo que conoce tu operación</span></div></div>
   </div>
@@ -65,8 +65,8 @@
 
 <section class="cover" id="cobertura">
  <div class="wrap">
-  <h2>Cobertura en Colombia</h2>
-  <p class="cities">Pereira, Bogotá, Medellín, Cali, Barranquilla y más ciudades mediante aliados</p>
+  <h2 data-kc="cobertura_titulo">Cobertura en Colombia</h2>
+  <p class="cities" data-kc="cobertura_ciudades">Pereira, Bogotá, Medellín, Cali, Barranquilla y más ciudades mediante aliados</p>
   <div class="acc">
    <details open><summary>Conocemos el mercado local</summary><p>Operamos desde Pereira, Risaralda, con foco en vendedores colombianos.</p></details>
    <details><summary>Costos claros</summary><p>Tarifas acordadas según ciudad de destino y tipo de servicio.</p></details>
@@ -78,8 +78,8 @@
 
 <section class="soft" id="pedido">
  <div class="wrap">
-  <h2>Crea tu nuevo pedido</h2>
-  <p class="lead">Registra los datos del envío y recibe tu código de seguimiento. Necesitas una cuenta para guardarlo.</p>
+  <h2 data-kc="pedido_titulo">Crea tu nuevo pedido</h2>
+  <p class="lead" data-kc="pedido_texto">Registra los datos del envío y recibe tu código de seguimiento. Necesitas una cuenta para guardarlo.</p>
   <form class="card" id="formPedido">
    <div class="grid">
     <div class="f"><label for="v">Nombre del vendedor</label><input id="v" name="vendedor" required></div>
@@ -106,7 +106,7 @@
 
 <section class="faq" id="faq">
  <div class="wrap">
-  <h2>Preguntas frecuentes</h2>
+  <h2 data-kc="faq_titulo">Preguntas frecuentes</h2>
   <div class="faqg">
    <div>
     <details><summary>¿Desde dónde despachan?</summary><p>Operamos desde Pereira, Risaralda, hacia diferentes ciudades de Colombia.</p></details>
@@ -121,8 +121,8 @@
 </section>
 
 <section class="cta">
- <h2>Crece con K&C Logistics</h2>
- <p class="lead">Tu aliado para gestionar los envíos de tu negocio desde Pereira hacia toda Colombia.</p>
+ <h2 data-kc="cta_titulo">Crece con K&C Logistics</h2>
+ <p class="lead" data-kc="cta_texto">Tu aliado para gestionar los envíos de tu negocio desde Pereira hacia toda Colombia.</p>
  <button class="btn" onclick="KC.abrir('register')">Hablemos de tu operación</button>
 </section>
 
