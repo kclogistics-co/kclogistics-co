@@ -123,3 +123,30 @@ footer a:hover{color:var(--gold)}
 @media(max-width:900px){nav{display:none}.hero-in,.step,.faqg,.acc,.grid{grid-template-columns:1fr}.strip{grid-template-columns:1fr 1fr}.timeline::before,.step::after{display:none}.step{gap:24px}.step:nth-child(even) .txt{order:0}.f.full{grid-column:auto}.saludo{display:none}}
 @media(max-width:520px){.brand img{height:46px}.btn{padding:10px 16px;font-size:14px}.hero{padding-top:60px}.hbtn .out.solo-out{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.rastro{margin-top:4px}
+.rcab{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rdato{background:var(--bg);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.rdato span{font-size:12.5px;color:var(--mut)}
+.rdato b{font-size:16px;color:var(--navy);word-break:break-word}
+.rtransp{margin:10px 0 0;font-size:14px;color:var(--mut)}
+.rtit{margin:18px 0 12px;text-align:center;color:var(--navy);font-size:16px}
+.rpasos{list-style:none;margin:0;padding:12px 6px 14px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg);border-radius:12px}
+.rpasos li{text-align:center;font-size:11px;color:var(--mut);position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 2px}
+.rpasos li i{display:block;width:16px;height:16px;border-radius:50%;background:#cfd8e6;position:relative;z-index:1;margin-bottom:6px}
+.rpasos li::before{content:"";position:absolute;top:7px;left:-50%;width:100%;height:3px;background:#cfd8e6}
+.rpasos li:first-child::before{display:none}
+.rpasos li.on i,.rpasos li.on::before{background:var(--blue,#0b4fc4)}
+.rpasos li.on{color:var(--navy)}
+.rpasos li strong{font-weight:600;line-height:1.2}
+.rpasos li.now i{background:var(--gold);box-shadow:0 0 0 4px #e9a90033}
+.rpasos li.now strong{color:var(--navy);font-weight:700}
+.rpasos li.bad i,.rpasos li.bad::before{background:#d92d20}
+.rpasos li.bad strong{color:#a3241b}
+.rpasos small{font-size:10.5px;color:var(--mut)}
+.rreg{margin:10px 0 0;font-size:13px;color:var(--mut)}
+@media(max-width:520px){
+ .rpasos{grid-auto-flow:row;gap:12px;text-align:left}
+ .rpasos li{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;text-align:left;gap:6px;font-size:13px}
+ .rpasos li i{margin:0}
+ .rpasos li::before{display:none}
+}

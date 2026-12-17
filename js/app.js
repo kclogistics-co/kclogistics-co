@@ -92,18 +92,45 @@ async function rastrear(){
  r.textContent='';
  if(!c)return;
  const {data,error}=await db.rpc('rastrear_pedido',{p_codigo:c});
- const d=document.createElement('div');d.className='res';
- if(error||!data||!data.length){d.textContent='No encontramos ese código. Revisa que esté bien escrito.'}
- else{
-  const p=data[0];
-  [['Pedido',p.codigo],['Estado',p.estado],['Ruta',p.origen+' a '+p.destino],['Registrado',new Date(p.created_at).toLocaleDateString('es-CO')]].forEach(([k,v])=>{
-   const l=document.createElement('div'),s=document.createElement('b');
-   s.textContent=k+': ';l.append(s,v);d.appendChild(l);
-  });
+ if(error||!data||!data.length){
+  const d=document.createElement('div');d.className='res';
+  d.textContent='No encontramos ese c\u00f3digo. Revisa que est\u00e9 bien escrito.';
+  r.appendChild(d);return;
  }
- r.appendChild(d);
+ const p=data[0];
+ const mk=(t,cl,tx)=>{const e=document.createElement(t);if(cl)e.className=cl;if(tx!==undefined&&tx!==null)e.textContent=tx;return e};
+ const FL=['Solicitud recibida','Pedido recogido','En tr\u00e1nsito','En bodega de destino','En distribuci\u00f3n','Entregado'];
+ const hist=Array.isArray(p.historial)?p.historial:[];
+ const fe={};
+ hist.forEach(h=>{if(!fe[h.estado])fe[h.estado]=h.fecha});
+ let idx=FL.indexOf(p.estado);
+ const extra=idx<0;
+ if(extra){idx=-1;FL.forEach((e,n)=>{if(fe[e])idx=n})}
+ const pasos=extra?FL.concat([p.estado]):FL;
+ const f1=d=>new Date(d).toLocaleDateString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric'});
+ const f2=d=>new Date(d).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
+ const w=mk('div','rastro');
+ const cab=mk('div','rcab');
+ [['N\u00famero de gu\u00eda',p.guia||'Pendiente'],['Estado',p.estado],['Origen',p.origen],['Destino',p.destino]].forEach(a=>{
+  const b=mk('div','rdato');b.append(mk('span',null,a[0]),mk('b',null,a[1]));cab.appendChild(b);
+ });
+ w.appendChild(cab);
+ if(p.transportadora)w.appendChild(mk('p','rtransp','Transportadora: '+p.transportadora));
+ w.appendChild(mk('h4','rtit','Seguimiento de tu env\u00edo'));
+ const ol=mk('ol','rpasos');
+ pasos.forEach((e,n)=>{
+  const bad=extra&&n===pasos.length-1;
+  const on=bad||n<=idx;
+  const li=mk('li',(on?'on':'')+(bad?' bad':'')+(e===p.estado?' now':''));
+  li.appendChild(mk('i'));
+  li.appendChild(mk('strong',null,e));
+  if(fe[e]){li.appendChild(mk('small',null,f1(fe[e])));li.appendChild(mk('small',null,f2(fe[e])))}
+  ol.appendChild(li);
+ });
+ w.appendChild(ol);
+ w.appendChild(mk('p','rreg','Registrado el '+f1(p.created_at)));
+ r.appendChild(w);
 }
-
 async function cargar(){
  const admin=perfil&&perfil.rol==='admin',l=$('lista');
  $('panelTitulo').textContent=admin?'Todos los pedidos':'Mis pedidos';
