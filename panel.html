@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel | K&C Logistics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/panel.css">
+</head>
+<body>
+<div class="cargando" id="cargando">Cargando panel...</div>
+<div class="app" id="app" hidden>
+ <aside class="side">
+  <a class="brand" href="index.html"><img src="img/logo.webp" alt="K&C Logistics" onerror="this.style.display='none'"><span>K&amp;C LOGISTICS</span></a>
+  <nav id="menu"></nav>
+  <div class="sidefoot"><a href="index.html">Volver al sitio</a><button id="salir">Cerrar sesión</button></div>
+ </aside>
+ <main>
+  <div class="top">
+   <div><h1 id="titulo"></h1><p id="sub"></p></div>
+   <div class="who"><span id="quien"></span><b id="rol"></b></div>
+  </div>
+  <div id="contenido"></div>
+ </main>
+</div>
+<div class="modal" id="modal"><div class="mb" id="mb"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/panel.js"></script>
+</body>
+</html>

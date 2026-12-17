@@ -1,0 +1,327 @@
+(function(){
+const C=window.KC_CONFIG;
+const db=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY);
+const $=i=>document.getElementById(i);
+const ESTADOS=['Solicitud recibida','Pedido recogido','En tránsito','En bodega de destino','En distribución','Entregado','Novedad','Devuelto'];
+const FLUJO=ESTADOS.slice(0,6);
+const CLS={'Solicitud recibida':'g','Pedido recogido':'b','En tránsito':'b','En bodega de destino':'b','En distribución':'o','Entregado':'v','Novedad':'r','Devuelto':'r'};
+const CERRADOS=['Entregado','Devuelto','Novedad'];
+let user=null,perfil=null,admin=false,pedidos=[],usuarios=[],vista='resumen',filtro={q:'',e:''};
+
+const money=n=>'$'+Number(n||0).toLocaleString('es-CO');
+const fecha=d=>new Date(d).toLocaleDateString('es-CO',{day:'2-digit',month:'short',year:'numeric'});
+const suma=(a,f)=>a.reduce((s,p)=>s+Number(f(p)||0),0);
+const com=p=>{const c=p.comisiones;const m=Array.isArray(c)?(c[0]&&c[0].monto):(c&&c.monto);return Number(m||0)};
+
+function el(t,a,...k){
+ const e=document.createElement(t);
+ if(a)for(const x in a){
+  if(x==='on'){for(const v in a.on)e.addEventListener(v,a.on[v])}
+  else if(x==='class')e.className=a[x];
+  else e.setAttribute(x,a[x]);
+ }
+ k.flat(2).forEach(c=>{if(c===null||c===undefined||c===false)return;e.append(c instanceof Node?c:String(c))});
+ return e;
+}
+const badge=e=>el('span',{class:'bd '+(CLS[e]||'g')},e);
+const kpi=(l,v,h)=>el('div',{class:'kpi'},el('span',null,l),el('b',null,v),h?el('small',null,h):null);
+const caja=(t,...c)=>el('section',{class:'caja'},t?el('h3',null,t):null,...c);
+
+function tabla(lista,cols,alClick){
+ if(!lista.length)return el('p',{class:'vacio'},'No hay registros para mostrar.');
+ const h=el('tr');
+ cols.forEach(c=>h.append(el('th',null,c[0])));
+ const b=el('tbody');
+ lista.forEach(r=>{
+  const tr=el('tr',alClick?{class:'clic',on:{click:()=>alClick(r)}}:null);
+  cols.forEach(c=>tr.append(el('td',null,c[1](r))));
+  b.append(tr);
+ });
+ return el('div',{class:'tw'},el('table',null,el('thead',null,h),b));
+}
+
+const colsPed=()=>[
+ ['Código',p=>el('b',null,p.codigo)],
+ ['Fecha',p=>fecha(p.created_at)],
+ ...(admin?[['Vendedor',p=>p.vendedor]]:[]),
+ ['Destinatario',p=>p.destinatario],
+ ['Ruta',p=>p.origen+' a '+p.destino],
+ ['Servicio',p=>p.servicio==='Pago contra entrega'?'Contra entrega':'Normal'],
+ ['Recaudo',p=>Number(p.recaudo)>0?money(p.recaudo):'-'],
+ ['Guía',p=>p.guia||el('span',{class:'mut'},'Pendiente')],
+ ['Estado',p=>badge(p.estado)]
+];
+
+function abrir(nodo){
+ $('mb').replaceChildren(el('button',{class:'x','aria-label':'Cerrar',on:{click:cerrar}},'×'),nodo);
+ $('modal').classList.add('on');
+}
+function cerrar(){$('modal').classList.remove('on')}
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))cerrar()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrar()});
+
+function detalle(p){
+ const c=el('div');
+ c.append(el('div',{class:'dh'},el('div',null,el('h2',null,p.codigo),el('p',{class:'mut'},'Registrado el '+fecha(p.created_at))),badge(p.estado)));
+ if(FLUJO.includes(p.estado)){
+  const i=FLUJO.indexOf(p.estado);
+  c.append(el('ol',{class:'step'},FLUJO.map((e,n)=>el('li',{class:n<=i?'on':''},el('i'),el('span',null,e)))));
+ }
+ const info=[
+  ['Vendedor',p.vendedor+' - '+p.telefono],
+  ['Destinatario',p.destinatario+' - '+p.tel_destino],
+  ['Dirección',p.direccion+', '+p.destino],
+  ['Origen',p.origen],
+  ['Servicio',p.servicio],
+  ['Valor a recaudar',money(p.recaudo)],
+  ['Producto',p.producto||'-'],
+  ['Transportadora',p.transportadora||'Por asignar'],
+  ['Guía',p.guia||'Por asignar'],
+  ['Flete',money(p.flete)]
+ ];
+ c.append(el('dl',null,info.map(x=>[el('dt',null,x[0]),el('dd',null,x[1])])));
+ if(p.imagen_url)c.append(el('img',{class:'prod',src:p.imagen_url,alt:'Producto'}));
+ if(admin)c.append(formAdmin(p));
+ abrir(c);
+}
+
+function formAdmin(p){
+ const f=el('form',{class:'fa'});
+ const campo=(l,n,t,v)=>{
+  const i=el('input',{name:n,type:t});
+  if(v!==null&&v!==undefined)i.setAttribute('value',v);
+  if(t==='number')i.min='0';
+  return el('label',null,l,i);
+ };
+ const sel=el('select',{name:'estado'},ESTADOS.map(e=>el('option',{value:e},e)));
+ sel.value=p.estado;
+ const m=el('div',{class:'msg'});
+ f.append(
+  el('h3',null,'Gestión del pedido'),
+  el('div',{class:'g2'},
+   el('label',null,'Estado',sel),
+   campo('Transportadora','transp','text',p.transportadora),
+   campo('Número de guía','guia','text',p.guia),
+   campo('Flete ($)','flete','number',p.flete),
+   campo('Comisión K&C ($)','comision','number',com(p))
+  ),
+  m,
+  el('button',{class:'btn',type:'submit'},'Guardar cambios')
+ );
+ f.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const b=f.querySelector('button'),x=f.elements;
+  b.disabled=true;
+  const r=await db.from('pedidos').update({
+   estado:x.estado.value,
+   transportadora:x.transp.value.trim()||null,
+   guia:x.guia.value.trim()||null,
+   flete:Number(x.flete.value||0)
+  }).eq('id',p.id);
+  let err=r.error;
+  if(!err){
+   const r2=await db.from('comisiones').upsert({pedido_id:p.id,monto:Number(x.comision.value||0)});
+   err=r2.error;
+  }
+  b.disabled=false;
+  if(err){m.textContent='No se pudo guardar: '+err.message;m.className='msg err';return}
+  await cargar();cerrar();render();
+ });
+ return f;
+}
+
+function vResumen(){
+ const ent=pedidos.filter(p=>p.estado==='Entregado');
+ const proc=pedidos.filter(p=>!CERRADOS.includes(p.estado));
+ const k=el('div',{class:'kpis'});
+ if(admin){
+  k.append(
+   kpi('Pedidos totales',pedidos.length,proc.length+' en proceso'),
+   kpi('Usuarios registrados',usuarios.length,usuarios.filter(u=>u.rol==='admin').length+' administrador(es)'),
+   kpi('Comisiones ganadas',money(suma(ent,com)),'Pedidos entregados'),
+   kpi('Comisiones por ganar',money(suma(proc,com)),'Pedidos en proceso'),
+   kpi('Recaudo entregado',money(suma(ent,p=>p.recaudo)),'Pago contra entrega')
+  );
+ }else{
+  k.append(
+   kpi('Pedidos totales',pedidos.length),
+   kpi('En proceso',proc.length),
+   kpi('Entregados',ent.length),
+   kpi('Recaudo entregado',money(suma(ent,p=>p.recaudo))),
+   kpi('Recaudo por cobrar',money(suma(proc,p=>p.recaudo)),'Pedidos en proceso')
+  );
+ }
+ const cuenta=e=>pedidos.filter(p=>p.estado===e).length;
+ const mx=Math.max(1,...ESTADOS.map(cuenta));
+ return [
+  k,
+  caja('Pedidos por estado',el('div',{class:'bars'},ESTADOS.map(e=>el('div',{class:'bar'},el('span',null,e),el('div',{class:'tr'},el('i',{style:'width:'+(cuenta(e)/mx*100)+'%'})),el('b',null,cuenta(e)))))),
+  caja('Últimos pedidos',tabla(pedidos.slice(0,6),colsPed(),detalle))
+ ];
+}
+
+function vPedidos(){
+ const q=el('input',{type:'search',placeholder:'Buscar por código, destinatario, ciudad o guía'});
+ q.value=filtro.q;
+ const s=el('select',null,el('option',{value:''},'Todos los estados'),ESTADOS.map(e=>el('option',{value:e},e)));
+ s.value=filtro.e;
+ const zona=el('div');
+ const pintar=()=>{
+  filtro.q=q.value;filtro.e=s.value;
+  const t=q.value.trim().toLowerCase();
+  const l=pedidos.filter(p=>(!s.value||p.estado===s.value)&&(!t||[p.codigo,p.destinatario,p.destino,p.origen,p.guia,p.vendedor].some(x=>(x||'').toLowerCase().includes(t))));
+  zona.replaceChildren(el('p',{class:'cuenta'},l.length+(l.length===1?' pedido':' pedidos')),tabla(l,colsPed(),detalle));
+ };
+ q.addEventListener('input',pintar);
+ s.addEventListener('change',pintar);
+ pintar();
+ return [el('div',{class:'filtros'},q,s),caja(null,zona)];
+}
+
+function vNuevo(){
+ const f=el('form',{class:'fa'});
+ const m=el('div',{class:'msg'});
+ const c=(l,n,o)=>{
+  o=o||{};
+  const i=el(o.area?'textarea':'input',{name:n});
+  if(!o.area)i.type=o.t||'text';
+  if(o.v!==undefined)i.setAttribute('value',o.v);
+  if(o.req)i.required=true;
+  if(o.min!==undefined)i.min=o.min;
+  return el('label',{class:o.full?'full':''},l,i);
+ };
+ const sv=el('select',{name:'servicio'},el('option',null,'Envío normal'),el('option',null,'Pago contra entrega'));
+ f.append(
+  el('div',{class:'g2'},
+   c('Nombre del vendedor','vendedor',{req:true,v:perfil.nombre||''}),
+   c('Teléfono del vendedor','telefono',{req:true}),
+   c('Nombre del destinatario','destinatario',{req:true}),
+   c('Teléfono del destinatario','telDestino',{req:true}),
+   c('Ciudad de origen','origen',{req:true,v:'Pereira'}),
+   c('Ciudad de destino','destino',{req:true}),
+   el('label',null,'Servicio',sv),
+   c('Valor a recaudar ($)','recaudo',{t:'number',min:'0',v:'0'}),
+   c('Dirección de entrega','direccion',{req:true,full:true}),
+   c('Descripción del producto','producto',{area:true,full:true}),
+   c('Imagen del producto (máximo 3 MB)','imagen',{t:'file',full:true})
+  ),
+  m,
+  el('button',{class:'btn',type:'submit'},'Registrar pedido')
+ );
+ f.elements.imagen.accept='image/*';
+ f.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const x=f.elements,b=f.querySelector('button');
+  b.disabled=true;
+  let img=null;
+  const file=x.imagen.files[0];
+  if(file){
+   if(file.size>3e6){m.textContent='La imagen supera los 3 MB.';m.className='msg err';b.disabled=false;return}
+   const ruta=user.id+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+   const up=await db.storage.from('productos').upload(ruta,file);
+   if(!up.error)img=db.storage.from('productos').getPublicUrl(ruta).data.publicUrl;
+  }
+  const cod=x.servicio.value==='Pago contra entrega';
+  const r=await db.from('pedidos').insert({
+   user_id:user.id,vendedor:x.vendedor.value,telefono:x.telefono.value,
+   destinatario:x.destinatario.value,tel_destino:x.telDestino.value,
+   origen:x.origen.value,destino:x.destino.value,servicio:x.servicio.value,
+   recaudo:cod?Number(x.recaudo.value||0):0,direccion:x.direccion.value,
+   producto:x.producto.value,imagen_url:img
+  }).select('codigo').single();
+  b.disabled=false;
+  if(r.error){m.textContent='No se pudo registrar el pedido: '+r.error.message;m.className='msg err';return}
+  m.textContent='Pedido registrado. Tu código es '+r.data.codigo+'. Ya puedes verlo en Mis pedidos.';
+  m.className='msg ok';
+  f.reset();
+  await cargar();
+ });
+ return caja('Datos del envío',f);
+}
+
+function vUsuarios(){
+ const ped=id=>pedidos.filter(p=>p.user_id===id);
+ return caja('Usuarios registrados ('+usuarios.length+')',tabla(usuarios,[
+  ['Nombre',u=>el('b',null,u.nombre||'Sin nombre')],
+  ['Correo',u=>u.email||'-'],
+  ['Rol',u=>el('span',{class:'bd '+(u.rol==='admin'?'o':'g')},u.rol==='admin'?'Administrador':'Vendedor')],
+  ['Registro',u=>fecha(u.created_at)],
+  ['Pedidos',u=>ped(u.id).length],
+  ['Recaudo entregado',u=>money(suma(ped(u.id).filter(p=>p.estado==='Entregado'),p=>p.recaudo))]
+ ]));
+}
+
+function vComisiones(){
+ const ent=pedidos.filter(p=>p.estado==='Entregado');
+ const proc=pedidos.filter(p=>!CERRADOS.includes(p.estado));
+ const nombre=id=>{const u=usuarios.find(x=>x.id===id);return u?(u.nombre||u.email):'-'};
+ const g={};
+ ent.forEach(p=>{const r=g[p.user_id]=g[p.user_id]||{id:p.user_id,n:0,c:0,f:0};r.n++;r.c+=com(p);r.f+=Number(p.flete||0)});
+ return [
+  el('div',{class:'kpis'},
+   kpi('Comisiones ganadas',money(suma(ent,com)),ent.length+' pedidos entregados'),
+   kpi('Por ganar',money(suma(proc,com)),proc.length+' en proceso'),
+   kpi('Fletes entregados',money(suma(ent,p=>p.flete)))
+  ),
+  caja('Comisiones por vendedor',tabla(Object.values(g),[
+   ['Vendedor',r=>nombre(r.id)],['Entregados',r=>r.n],['Fletes',r=>money(r.f)],['Comisión',r=>el('b',null,money(r.c))]
+  ])),
+  caja('Detalle por pedido entregado',tabla(ent,[
+   ['Código',p=>el('b',null,p.codigo)],['Fecha',p=>fecha(p.created_at)],['Vendedor',p=>p.vendedor],
+   ['Guía',p=>p.guia||'-'],['Flete',p=>money(p.flete)],['Comisión',p=>el('b',null,money(com(p)))]
+  ],detalle))
+ ];
+}
+
+const TIT={
+ resumen:['Resumen','Vista general de tu operación'],
+ pedidos:['Pedidos','Busca, filtra y revisa cada envío'],
+ nuevo:['Nuevo pedido','Registra un envío y recibe tu código de seguimiento'],
+ usuarios:['Usuarios','Vendedores y administradores registrados'],
+ comisiones:['Comisiones','Lo que ha ganado K&C por pedidos entregados']
+};
+const VISTAS={resumen:vResumen,pedidos:vPedidos,nuevo:vNuevo,usuarios:vUsuarios,comisiones:vComisiones};
+
+function items(){
+ return admin
+  ?[['resumen','Resumen'],['pedidos','Pedidos'],['usuarios','Usuarios'],['comisiones','Comisiones']]
+  :[['resumen','Resumen'],['pedidos','Mis pedidos'],['nuevo','Nuevo pedido']];
+}
+
+function render(){
+ $('menu').replaceChildren(...items().map(i=>el('button',{class:i[0]===vista?'on':'',on:{click:()=>{vista=i[0];render();window.scrollTo(0,0)}}},i[1])));
+ const t=TIT[vista];
+ $('titulo').textContent=(vista==='pedidos'&&!admin)?'Mis pedidos':t[0];
+ $('sub').textContent=t[1];
+ $('contenido').replaceChildren(...[].concat(VISTAS[vista]()));
+}
+
+async function cargar(){
+ const q=admin?db.from('pedidos').select('*, comisiones(monto)'):db.from('pedidos').select('*');
+ const r=await q.order('created_at',{ascending:false}).limit(1000);
+ if(r.error){$('contenido').replaceChildren(el('div',{class:'msg err'},'No se pudieron cargar los pedidos: '+r.error.message));return false}
+ pedidos=r.data||[];
+ if(admin){
+  const u=await db.from('profiles').select('id,nombre,email,rol,created_at').order('created_at',{ascending:false});
+  usuarios=u.data||[];
+ }
+ return true;
+}
+
+async function iniciar(){
+ const s=await db.auth.getSession();
+ if(!s.data.session){location.replace('index.html');return}
+ user=s.data.session.user;
+ const r=await db.from('profiles').select('nombre,rol').eq('id',user.id).maybeSingle();
+ perfil=r.data||{nombre:'',rol:'vendedor'};
+ admin=perfil.rol==='admin';
+ $('quien').textContent=perfil.nombre||user.email;
+ $('rol').textContent=admin?'Administrador':'Vendedor';
+ $('salir').addEventListener('click',async()=>{await db.auth.signOut();location.replace('index.html')});
+ $('cargando').hidden=true;
+ $('app').hidden=false;
+ const ok=await cargar();
+ if(ok)render();
+}
+iniciar();
+})();
