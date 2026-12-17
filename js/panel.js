@@ -365,6 +365,7 @@ function vSitio(){
  return caja('Contenido de la p\u00e1gina principal',zona);
 }
 const TIT={
+ sitio:['Sitio web','Edita los textos y la imagen de la página principal'],
  resumen:['Resumen','Vista general de tu operación'],
  pedidos:['Pedidos','Busca, filtra y revisa cada envío'],
  nuevo:['Nuevo pedido','Registra un envío y recibe tu código de seguimiento'],
