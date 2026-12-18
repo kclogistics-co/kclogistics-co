@@ -14,6 +14,9 @@ function abrir(m){
  modo=m;$('modal').classList.add('on');
  $('tituloModal').textContent=m==='register'?'Crear cuenta':'Ingresar a mi cuenta';
  $('campoNombre').style.display=m==='register'?'flex':'none';
+ $('formCuenta').style.display=m==='register'?'none':'block';
+ $('formRegistro').style.display=m==='register'?'block':'none';
+ document.querySelector('#modal .mb').classList.toggle('ancho',m==='register');
  $('cuentaMsg').className='note';
 }
 function cerrar(){$('modal').classList.remove('on')}
@@ -37,6 +40,28 @@ $('formCuenta').addEventListener('submit',async e=>{
  b.disabled=false;
 });
 
+$('formRegistro').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const f=new FormData(e.target),n=$('cuentaMsg'),b=$('btnRegistro');
+ const g=k=>String(f.get(k)||'').trim();
+ const email=g('email'),password=String(f.get('password')||''),td=g('tipodoc'),nd=g('numdoc');
+ const okDoc=td==='PAS'?/^[A-Za-z0-9]{5,20}$/.test(nd):/^[0-9]{5,15}$/.test(nd);
+ if(!f.get('tipo')){aviso(n,'Elige c\u00f3mo te vas a registrar.',false);return}
+ if(!okDoc){aviso(n,td==='PAS'?'El pasaporte debe tener entre 5 y 20 letras o n\u00fameros.':'El n\u00famero de documento debe tener solo n\u00fameros (5 a 15 d\u00edgitos).',false);return}
+ if(password.length<6){aviso(n,'La contrase\u00f1a debe tener m\u00ednimo 6 caracteres.',false);return}
+ if(password!==String(f.get('password2')||'')){aviso(n,'Las contrase\u00f1as no coinciden.',false);return}
+ if(!f.get('acepto')){aviso(n,'Debes aceptar las pol\u00edticas y los t\u00e9rminos.',false);return}
+ b.disabled=true;
+ const nombres=g('nombres'),apellidos=g('apellidos');
+ const {data,error}=await db.auth.signUp({email,password,options:{data:{
+  nombre:(nombres+' '+apellidos).trim(),apellidos:apellidos,tipo_persona:g('tipo'),
+  tipo_documento:td,numero_documento:nd,pais:'Colombia',acepto_politicas:true
+ }}});
+ b.disabled=false;
+ if(error){aviso(n,'No se pudo crear la cuenta: '+error.message,false);return}
+ if(!data.session){aviso(n,'Cuenta creada. Revisa tu correo y confirma tu cuenta para ingresar.',true);return}
+ cerrar();e.target.reset();location.href='panel.html';
+});
 async function sesion(s){
  user=s?s.user:null;perfil=null;
  if(user){

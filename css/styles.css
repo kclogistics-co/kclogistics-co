@@ -186,3 +186,14 @@ footer.pie a:hover{color:var(--blue)}
  .pie-links p{text-align:center;max-width:none}
  .pie-links div{gap:14px 22px}
 }
+/* reg v1 */
+.mb{max-height:92vh;overflow:auto}
+.mb.ancho{max-width:640px}
+.reg-pais{margin:0 0 12px;color:var(--mut)}
+.reg-caja{background:var(--bg);border-radius:14px;padding:14px 16px;margin-bottom:16px;display:flex;flex-direction:column;gap:10px}
+.reg-caja b{color:var(--navy)}
+.reg .opt{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #cfd8e6;border-radius:30px;padding:10px 16px;cursor:pointer;font-weight:500}
+.reg input[type=radio],.reg input[type=checkbox]{width:18px;height:18px;padding:0;flex:none;accent-color:var(--blue)}
+.reg .acepto{border:0;background:none;border-radius:0;padding:14px 0;align-items:flex-start;font-weight:400;font-size:14px}
+.reg .acepto a{color:var(--blue);font-weight:600}
+.reg .grid{margin-bottom:6px}

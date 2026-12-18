@@ -144,7 +144,26 @@
  <div class="mb">
   <button class="x" onclick="KC.cerrar()" aria-label="Cerrar">&times;</button>
   <h2 id="tituloModal">Ingresar</h2>
-  <form id="formCuenta">
+  <form id="formRegistro" class="reg" style="display:none">
+    <p class="reg-pais">Pa&iacute;s de operaci&oacute;n: <b>Colombia</b></p>
+    <div class="reg-caja">
+     <b>&iquest;C&oacute;mo te vas a registrar?</b>
+     <label class="opt"><input type="radio" name="tipo" value="empresa" required> Pertenezco a una empresa</label>
+     <label class="opt"><input type="radio" name="tipo" value="independiente"> Soy independiente</label>
+    </div>
+    <div class="grid">
+     <div class="f"><label for="rtd">Tipo de documento</label><select id="rtd" name="tipodoc"><option value="CC">CC</option><option value="CE">CE</option><option value="NIT">NIT</option><option value="PAS">Pasaporte</option></select></div>
+     <div class="f"><label for="rnd">N&uacute;mero de documento</label><input id="rnd" name="numdoc" required maxlength="20" autocomplete="off"></div>
+     <div class="f"><label for="rno">Nombres</label><input id="rno" name="nombres" required></div>
+     <div class="f"><label for="rap">Apellidos</label><input id="rap" name="apellidos" required></div>
+     <div class="f full"><label for="rem">Correo electr&oacute;nico</label><input id="rem" type="email" name="email" required></div>
+     <div class="f"><label for="rpw">Contrase&ntilde;a</label><input id="rpw" type="password" name="password" minlength="6" required></div>
+     <div class="f"><label for="rp2">Confirma tu contrase&ntilde;a</label><input id="rp2" type="password" name="password2" minlength="6" required></div>
+    </div>
+    <label class="opt acepto"><input type="checkbox" name="acepto" required> <span>Acepto la <a href="privacidad.html" target="_blank" rel="noopener">Pol&iacute;tica de datos</a>, el <a href="aviso.html" target="_blank" rel="noopener">Aviso de privacidad</a> y los <a href="terminos.html" target="_blank" rel="noopener">T&eacute;rminos y condiciones</a>.</span></label>
+    <button class="btn blue wide" id="btnRegistro">Crear cuenta</button>
+   </form>
+   <form id="formCuenta">
    <div class="f" id="campoNombre" style="display:none;margin-bottom:12px"><label for="n">Nombre o empresa</label><input id="n" name="nombre"></div>
    <div class="f" style="margin-bottom:12px"><label for="e">Correo electrónico</label><input id="e" type="email" name="email" required></div>
    <div class="f" style="margin-bottom:16px"><label for="pw">Contraseña</label><input id="pw" type="password" name="password" minlength="6" required></div>
