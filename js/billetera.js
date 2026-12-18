@@ -228,7 +228,7 @@ function modalVerif(u,s){
   }),
   ta,m,
   el('div',{class:'filtros',style:'margin-top:14px'},
-   el('button',{class:'btn',type:'button',disabled:s.ok?null:'disabled',on:{click:()=>act(true)}},'Aprobar cuenta'),
+   el('button',Object.assign({class:'btn',type:'button',on:{click:()=>act(true)}},s.ok?{}:{disabled:'disabled'}),'Aprobar cuenta'),
    el('button',{class:'btn out',type:'button',on:{click:()=>act(false)}},'Rechazar o quitar verificación')));
  abrirModal(c);
 }
