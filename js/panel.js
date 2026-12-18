@@ -268,8 +268,69 @@ function guiaLocal(p){
  w.document.write(html);w.document.close();
  setTimeout(()=>{w.focus();w.print()},400);
 }
+function descargarGuia(p){
+ const W=800,H=1200,cv=document.createElement('canvas');
+ cv.width=W;cv.height=H;
+ const g=cv.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);
+ g.strokeStyle='#000';g.lineWidth=3;
+ const M=20,IW=W-2*M;
+ const txt=(s,x,y,size,bold,color,align)=>{g.font=(bold?'bold ':'')+size+'px Arial';g.fillStyle=color||'#000';g.textAlign=align||'left';g.fillText(s,x,y)};
+ const ajusta=(s,max,size,bold)=>{let z=size;g.font=(bold?'bold ':'')+z+'px Arial';while(z>12&&g.measureText(s).width>max){z-=1;g.font=(bold?'bold ':'')+z+'px Arial'}return z};
+ const lineas=(s,max,size,bold)=>{g.font=(bold?'bold ':'')+size+'px Arial';const out=[];let l='';String(s||'').split(/\s+/).forEach(w=>{const q=l?l+' '+w:w;if(g.measureText(q).width>max&&l){out.push(l);l=w}else l=q});if(l)out.push(l);return out};
+ const celda=(x,y,w,h,label,val,izq)=>{
+  g.strokeRect(x,y,w,h);
+  const cx=izq?x+12:x+w/2,al=izq?'left':'center';
+  txt(String(label).toUpperCase(),cx,y+24,16,false,'#333',al);
+  const v=String(val===null||val===undefined?'':val);
+  const z=ajusta(v,w-24,26,true);
+  txt(v,cx,y+h-16,z,true,'#000',al);
+ };
+ const bloque=(x,y,w,h,label,val)=>{
+  g.strokeRect(x,y,w,h);
+  txt(String(label).toUpperCase(),x+12,y+24,16,false,'#333','left');
+  lineas(val,w-24,24,true).slice(0,5).forEach((l,i)=>txt(l,x+12,y+56+i*32,24,true,'#000','left'));
+ };
+ const cod=p.servicio==='Pago contra entrega';
+ const zona=normC(p.destino).includes('dosquebradas')?'Dosquebradas':'Pereira';
+ const mitad=IW/2;
+ let y=M;
+ g.fillStyle='#071d49';g.fillRect(M,y,mitad,80);g.strokeRect(M,y,mitad,80);
+ txt('K&C LOGISTICS',M+16,y+52,34,true,'#fff','left');
+ celda(M+mitad,y,mitad,80,'Fecha generaci\u00f3n',new Date().toLocaleString('es-CO'));
+ y+=80;
+ celda(M,y,mitad,80,'N\u00ba de gu\u00eda',p.codigo);celda(M+mitad,y,mitad,80,'Zona',zona);y+=80;
+ celda(M,y,mitad,80,'Remitente',p.vendedor);celda(M+mitad,y,mitad,80,'Total a recaudar',cod?money(p.recaudo):'Sin recaudo');y+=80;
+ celda(M,y,mitad,80,'Celular remitente',p.telefono);celda(M+mitad,y,mitad,80,'Ciudad de origen',p.origen);y+=80;
+ g.strokeRect(M,y,IW,190);
+ const v=[104],s=String(p.codigo).replace(/[^\x20-\x7e]/g,'');
+ for(let i=0;i<s.length;i++)v.push(s.charCodeAt(i)-32);
+ let sum=104;for(let i=1;i<v.length;i++)sum+=v[i]*i;
+ v.push(sum%103);v.push(106);
+ let tw=20;v.forEach(k=>{String(P128[k]).split('').forEach(d=>{tw+=Number(d)})});
+ const esc=(IW-60)/tw;let x=M+30+10*esc;
+ g.fillStyle='#000';
+ v.forEach(k=>{const pat=String(P128[k]);for(let i=0;i<pat.length;i++){const w=Number(pat[i])*esc;if(i%2===0)g.fillRect(x,y+14,w,120);x+=w}});
+ txt(p.codigo,W/2,y+174,34,true,'#000','center');
+ y+=190;
+ bloque(M,y,IW,80,'Destinatario',p.destinatario);y+=80;
+ celda(M,y,mitad,80,'Ciudad',p.destino);celda(M+mitad,y,mitad,80,'Servicio',p.servicio);y+=80;
+ bloque(M,y,IW,100,'Direcci\u00f3n',p.direccion);y+=100;
+ bloque(M,y,IW,80,'Tel\u00e9fono',p.tel_destino);y+=80;
+ bloque(M,y,IW,170,'Contiene',p.producto||'-');y+=170;
+ bloque(M,y,IW,130,'Observaciones','');
+ cv.toBlob(b=>{
+  if(!b){alert('No se pudo generar la imagen de la gu\u00eda.');return}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='guia-'+p.codigo+'.png';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ },'image/png');
+}
 function botonGuia(p){
- return el('div',{class:'filtros',style:'margin-top:18px'},el('button',{class:'btn',type:'button',on:{click:()=>guiaLocal(p)}},'Imprimir gu\u00eda'));
+ return el('div',{class:'filtros',style:'margin-top:18px'},
+  el('button',{class:'btn',type:'button',on:{click:()=>guiaLocal(p)}},'Imprimir gu\u00eda'),
+  el('button',{class:'btn out',type:'button',on:{click:()=>descargarGuia(p)}},'Descargar gu\u00eda'));
 }
 function formAdmin(p){
  const f=el('form',{class:'fa'});
