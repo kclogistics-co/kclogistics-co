@@ -35,6 +35,33 @@ function avisos(p){
    el('a',{class:'btn',style:'text-decoration:none',href:wa(p.tel_destino,'Hola '+p.destinatario+', '+base),target:'_blank',rel:'noopener'},'Avisar al destinatario'),
    el('a',{class:'btn',style:'text-decoration:none',href:wa(p.telefono,'Hola '+p.vendedor+', '+base),target:'_blank',rel:'noopener'},'Avisar al vendedor')));
 }
+async function cajaTarifas(){
+ const r=await db.from('tarifas').select('ciudad,costo').order('ciudad');
+ const orig=(r.data||[]).map(x=>x.ciudad);
+ const ta=el('textarea',{rows:'12',style:'font-family:monospace'});
+ ta.value=(r.data||[]).map(x=>x.ciudad+' = '+Number(x.costo)).join('\n');
+ const m=el('div',{class:'msg'});
+ const f=el('form',{class:'fa'},
+  el('p',{class:'cuenta'},'Una ciudad por línea: ciudad = costo que te cobra la transportadora. La línea "otras" aplica a las ciudades que no estén en la lista. Escribe las ciudades sin tildes y los valores sin puntos.'),
+  ta,m,el('button',{class:'btn',type:'submit'},'Guardar tarifario'));
+ f.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const rows=[];
+  ta.value.split('\n').forEach(l=>{
+   const i=l.lastIndexOf('=');
+   if(i<1)return;
+   const c=l.slice(0,i).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
+   const v=Number(l.slice(i+1).replace(/[^0-9]/g,''));
+   if(c&&v>=0&&!rows.some(x=>x.ciudad===c))rows.push({ciudad:c,costo:v});
+  });
+  if(!rows.some(x=>x.ciudad==='otras')){m.textContent='Falta la línea "otras = valor".';m.className='msg err';return}
+  const u=await db.from('tarifas').upsert(rows);
+  if(u.error){m.textContent='No se pudo guardar: '+u.error.message;m.className='msg err';return}
+  for(const c of orig.filter(c=>!rows.some(x=>x.ciudad===c))){await db.from('tarifas').delete().eq('ciudad',c)}
+  m.textContent='Tarifario guardado. Se aplica a los pedidos nuevos.';m.className='msg ok';
+ });
+ return caja('Tarifario de fletes por ciudad',f);
+}
 function vConfig(){
  const z=el('div');
  (async()=>{
@@ -54,7 +81,7 @@ function vConfig(){
    m.textContent=u.error?'No se pudo guardar: '+u.error.message:'Tarifas guardadas. Se aplican a los pedidos nuevos y a los que cambien de flete.';
    m.className='msg '+(u.error?'err':'ok');
   });
-  z.replaceChildren(caja('Comisión automática por pedido',el('p',{class:'cuenta'},'La comisión de K&C se calcula sola al registrar el pedido y cada vez que cambia el flete. Si la escribes a mano en un pedido, se respeta.'),f));
+  z.replaceChildren(caja('Comisión automática por pedido',el('p',{class:'cuenta'},'La comisión de K&C se calcula sola al registrar el pedido y cada vez que cambia el flete. Si la escribes a mano en un pedido, se respeta.'),f),await cajaTarifas());
  })();
  return z;
 }
@@ -127,7 +154,7 @@ function detalle(p){
   ['Producto',p.producto||'-'],
   ['Transportadora',p.transportadora||'Por asignar'],
   ['Guía',p.guia||'Por asignar'],
-  ['Flete',money(p.flete)]
+  [admin?'Flete (costo transportadora)':'Costo del envío',money(admin?p.flete:p.precio_envio)]
  ];
  c.append(el('dl',null,info.map(x=>[el('dt',null,x[0]),el('dd',null,x[1])])));
  if(p.imagen_url)c.append(el('img',{class:'prod',src:p.imagen_url,alt:'Producto'}));
