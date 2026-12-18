@@ -234,3 +234,4 @@ footer.pie a:hover{color:var(--blue)}
 @media(max-width:900px){
  header .hbtn{display:none!important}
 }
+.kc-pre [data-kc]{visibility:hidden}
