@@ -269,6 +269,12 @@ function guiaLocal(p){
  setTimeout(()=>{w.focus();w.print()},400);
 }
 function descargarGuia(p){
+ const logo=new Image();let listo=false;
+ const seguir=()=>{if(listo)return;listo=true;dibujarGuia(p,logo.complete&&logo.naturalWidth>0?logo:null)};
+ logo.onload=seguir;logo.onerror=seguir;setTimeout(seguir,2500);
+ logo.src='img/logo.webp';
+}
+function dibujarGuia(p,logo){
  const W=800,H=1200,cv=document.createElement('canvas');
  cv.width=W;cv.height=H;
  const g=cv.getContext('2d');
@@ -296,7 +302,7 @@ function descargarGuia(p){
  const mitad=IW/2;
  let y=M;
  g.fillStyle='#071d49';g.fillRect(M,y,mitad,80);g.strokeRect(M,y,mitad,80);
- txt('K&C LOGISTICS',M+16,y+52,34,true,'#fff','left');
+ if(logo){g.fillStyle='#fff';g.fillRect(M+8,y+8,110,64);const r2=Math.min(110/logo.naturalWidth,64/logo.naturalHeight);const lw=logo.naturalWidth*r2,lh=logo.naturalHeight*r2;g.drawImage(logo,M+8+(110-lw)/2,y+8+(64-lh)/2,lw,lh);txt('K&C LOGISTICS',M+132,y+50,26,true,'#fff','left')}else{txt('K&C LOGISTICS',M+16,y+52,34,true,'#fff','left')}
  celda(M+mitad,y,mitad,80,'Fecha generaci\u00f3n',new Date().toLocaleString('es-CO'));
  y+=80;
  celda(M,y,mitad,80,'N\u00ba de gu\u00eda',p.codigo);celda(M+mitad,y,mitad,80,'Zona',zona);y+=80;
