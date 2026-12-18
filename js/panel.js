@@ -261,6 +261,7 @@ function guiaLocal(p){
   +'<div class="c l"><small>Direcci\u00f3n</small><b>'+h(p.direccion)+'</b></div>'
   +'<div class="c l"><small>Tel\u00e9fono</small><b>'+h(p.tel_destino)+'</b></div>'
   +'<div class="c l" style="min-height:60px"><small>Contiene</small><b>'+h(p.producto||'-')+'</b></div>'
+  +(p.recoleccion?'<div class="c l"><small>Recolecci\u00f3n</small><b>S\u00ed: '+h(p.direccion_recoleccion)+'</b></div>':'')
   +'<div class="c l" style="min-height:40px"><small>Observaciones</small></div>'
   +'</div></body></html>';
  const w=window.open('','_blank');
@@ -275,7 +276,7 @@ function descargarGuia(p){
  logo.src='img/logo.webp';
 }
 function dibujarGuia(p,logo){
- const W=800,H=1200,cv=document.createElement('canvas');
+ const W=800,H=p.recoleccion?1300:1200,cv=document.createElement('canvas');
  cv.width=W;cv.height=H;
  const g=cv.getContext('2d');
  g.fillStyle='#fff';g.fillRect(0,0,W,H);
@@ -324,7 +325,8 @@ function dibujarGuia(p,logo){
  bloque(M,y,IW,100,'Direcci\u00f3n',p.direccion);y+=100;
  bloque(M,y,IW,80,'Tel\u00e9fono',p.tel_destino);y+=80;
  bloque(M,y,IW,170,'Contiene',p.producto||'-');y+=170;
- bloque(M,y,IW,130,'Observaciones','');
+ if(p.recoleccion){bloque(M,y,IW,100,'Recolecci\u00f3n','S\u00ed: '+(p.direccion_recoleccion||''));y+=100}
+  bloque(M,y,IW,130,'Observaciones','');
  cv.toBlob(b=>{
   if(!b){alert('No se pudo generar la imagen de la gu\u00eda.');return}
   const a=document.createElement('a');
@@ -454,6 +456,7 @@ function vNuevo(){
    c('Ciudad de destino','destino',{req:true}),
    el('label',null,'Servicio',sv),
    c('Valor a recaudar ($)','recaudo',{t:'number',min:'0',v:'0'}),
+   (()=>{const cb=el('input',{type:'checkbox',name:'recoleccion'});cb.style.width='auto';const rd=el('input',{name:'direccion_recoleccion',type:'text'});const w=el('label',{class:'full'},'Direcci\u00f3n de recolecci\u00f3n',rd);w.style.display='none';cb.addEventListener('change',()=>{w.style.display=cb.checked?'flex':'none'});const l=el('label',{class:'full',style:'flex-direction:row;align-items:center;gap:8px'},cb,' Solicitar recolecci\u00f3n');return [l,w]})(),
    c('Dirección de entrega','direccion',{req:true,full:true}),
    c('Descripción del producto','producto',{area:true,full:true}),
    c('Imagen del producto (máximo 3 MB)','imagen',{t:'file',full:true})
@@ -480,7 +483,8 @@ function vNuevo(){
    destinatario:x.destinatario.value,tel_destino:x.telDestino.value,
    origen:x.origen.value,destino:x.destino.value,servicio:x.servicio.value,
    recaudo:cod?Number(x.recaudo.value||0):0,direccion:x.direccion.value,
-   producto:x.producto.value,imagen_url:img
+   recoleccion:x.recoleccion.checked,direccion_recoleccion:x.recoleccion.checked?x.direccion_recoleccion.value.trim():null,
+    producto:x.producto.value,imagen_url:img
   }).select('codigo').single();
   b.disabled=false;
   if(r.error){m.textContent='No se pudo registrar el pedido: '+r.error.message;m.className='msg err';return}

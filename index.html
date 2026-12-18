@@ -92,7 +92,9 @@
     <div class="f"><label for="de">Ciudad de destino</label><input id="de" name="destino" required></div>
     <div class="f"><label for="s">Servicio</label><select id="s" name="servicio"><option>Envío normal</option><option>Pago contra entrega</option></select></div>
     <div class="f"><label for="r">Valor a recaudar ($)</label><input id="r" name="recaudo" type="number" min="0" value="0"></div>
-    <div class="f full"><label for="di">Dirección de entrega</label><input id="di" name="direccion" required></div>
+    <div class="f full"><label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="rec" name="recoleccion" style="width:auto" onchange="document.getElementById('recdir').style.display=this.checked?'flex':'none'"> Solicitar recolecci&oacute;n</label></div>
+<div class="f full" id="recdir" style="display:none"><label for="rd">Direcci&oacute;n de recolecci&oacute;n</label><input id="rd" name="direccion_recoleccion"></div>
+<div class="f full"><label for="di">Dirección de entrega</label><input id="di" name="direccion" required></div>
     <div class="f full"><label for="p">Descripción del producto</label><textarea id="p" name="producto" rows="2"></textarea></div>
     <div class="f full"><label for="imagen">Imagen del producto (máximo 3 MB)</label><input id="imagen" type="file" accept="image/*"><img id="preview" class="preview" alt="Vista previa"></div>
     <div class="f full"><button class="btn blue wide">Registrar pedido</button></div>

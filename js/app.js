@@ -103,13 +103,14 @@ $('formPedido').addEventListener('submit',async e=>{
   destinatario:f.get('destinatario'),tel_destino:f.get('telDestino'),
   origen:f.get('origen'),destino:f.get('destino'),servicio:serv,
   recaudo:serv==='Pago contra entrega'?Number(f.get('recaudo')||0):0,
+  recoleccion:f.get('recoleccion')==='on',direccion_recoleccion:f.get('recoleccion')==='on'?String(f.get('direccion_recoleccion')||'').trim():null,
   direccion:f.get('direccion'),producto:f.get('producto'),imagen_url:img
  }).select('codigo').single();
  b.disabled=false;
  if(error){aviso(n,'No se pudo registrar el pedido: '+error.message,false);return}
  aviso(n,'Pedido registrado. Tu código es '+data.codigo+'. Guárdalo para consultar su estado.',true);
  $('codigo').value=data.codigo;
- e.target.reset();$('preview').style.display='none';
+ e.target.reset();$('preview').style.display='none';$('recdir').style.display='none';
  cargar();
 });
 
