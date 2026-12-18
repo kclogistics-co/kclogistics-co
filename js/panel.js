@@ -159,9 +159,72 @@ function detalle(p){
  c.append(el('dl',null,info.map(x=>[el('dt',null,x[0]),el('dd',null,x[1])])));
  if(p.imagen_url)c.append(el('img',{class:'prod',src:p.imagen_url,alt:'Producto'}));
  if(admin){c.append(enlaceGuia(p));c.append(avisos(p));c.append(formAdmin(p))}
+  c.append(accionesPedido(p));
  abrir(c);
 }
 
+function accionesPedido(p){
+ const w=el('div');
+ const bloqueado=p.estado==='Entregado'||p.recaudo_recibido===true;
+ const puedeEditar=admin||p.estado==='Solicitud recibida';
+ const puedeBorrar=admin?!bloqueado:p.estado==='Solicitud recibida';
+ if(!puedeEditar&&!puedeBorrar)return w;
+ const m=el('div',{class:'msg'});
+ const err=t=>{m.textContent=t;m.className='msg err'};
+ const fila=el('div',{class:'filtros',style:'margin-top:18px'});
+ const zona=el('div');
+ if(puedeEditar){
+  fila.append(el('button',{class:'btn out',type:'button',on:{click:()=>{
+   const f=el('form',{class:'fa'});
+   const campo=(l,n,v,req)=>{const i=el('input',{name:n,type:'text'});i.value=v||'';if(req)i.required=true;return el('label',null,l,i)};
+   const sv=el('select',{name:'servicio'},el('option',null,'Env\u00edo normal'),el('option',null,'Pago contra entrega'));
+   sv.value=p.servicio;
+   const rc=el('input',{name:'recaudo',type:'number'});rc.min='0';rc.value=p.recaudo||0;
+   f.append(
+    el('h3',null,'Editar pedido'),
+    el('div',{class:'g2'},
+     campo('Destinatario','destinatario',p.destinatario,true),
+     campo('Tel\u00e9fono del destinatario','tel_destino',p.tel_destino,true),
+     campo('Direcci\u00f3n','direccion',p.direccion,true),
+     campo('Ciudad de destino','destino',p.destino,true),
+     el('label',null,'Servicio',sv),
+     el('label',null,'Valor a recaudar ($)',rc),
+     el('label',{class:'full'},'Producto',(()=>{const i=el('input',{name:'producto',type:'text'});i.value=p.producto||'';return i})())
+    ),
+    el('button',{class:'btn',type:'submit'},'Guardar edici\u00f3n')
+   );
+   f.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const x=f.elements,b=f.querySelector('button');
+    b.disabled=true;
+    const cod=x.servicio.value==='Pago contra entrega';
+    const r=await db.from('pedidos').update({
+     destinatario:x.destinatario.value.trim(),tel_destino:x.tel_destino.value.trim(),
+     direccion:x.direccion.value.trim(),destino:x.destino.value.trim(),
+     servicio:x.servicio.value,recaudo:cod?Number(x.recaudo.value||0):0,
+     producto:x.producto.value.trim()
+    }).eq('id',p.id).select('id');
+    b.disabled=false;
+    if(r.error){err('No se pudo guardar: '+r.error.message);return}
+    if(!r.data||!r.data.length){err('No tienes permiso para editar este pedido o ya cambi\u00f3 de estado.');return}
+    await cargar();cerrar();render();
+   });
+   zona.replaceChildren(f);
+  }}},'Editar pedido'));
+ }
+ if(puedeBorrar){
+  fila.append(el('button',{class:'btn out',type:'button',style:'border-color:#d92d20;color:#a3241b',on:{click:async()=>{
+   if(!confirm('\u00bfEliminar el pedido '+p.codigo+'? Esta acci\u00f3n no se puede deshacer y borra su historial.'))return;
+   const r=await db.from('pedidos').delete().eq('id',p.id).select('id');
+   if(r.error){err('No se pudo eliminar: '+r.error.message);return}
+   if(!r.data||!r.data.length){err('No tienes permiso para eliminar este pedido.');return}
+   await cargar();cerrar();render();
+  }}},'Eliminar pedido'));
+ }
+ if(admin&&bloqueado)w.append(el('p',{class:'cuenta'},'Este pedido est\u00e1 entregado o con recaudo recibido y no se puede eliminar.'));
+ w.append(fila,m,zona);
+ return w;
+}
 function formAdmin(p){
  const f=el('form',{class:'fa'});
  const campo=(l,n,t,v)=>{
