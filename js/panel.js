@@ -160,7 +160,8 @@ function detalle(p){
  if(p.imagen_url)c.append(el('img',{class:'prod',src:p.imagen_url,alt:'Producto'}));
  if(admin){c.append(enlaceGuia(p));c.append(avisos(p));c.append(formAdmin(p))}
   c.append(accionesPedido(p));
- abrir(c);
+ if(esLocal(p))c.append(botonGuia(p));
+  abrir(c);
 }
 
 function accionesPedido(p){
@@ -224,6 +225,51 @@ function accionesPedido(p){
  if(admin&&bloqueado)w.append(el('p',{class:'cuenta'},'Este pedido est\u00e1 entregado o con recaudo recibido y no se puede eliminar.'));
  w.append(fila,m,zona);
  return w;
+}
+const P128='212222,222122,222221,121223,121322,131222,122213,122312,132212,221213,221312,231212,112232,122132,122231,113222,123122,123221,223211,221132,221231,213212,223112,312131,311222,321122,321221,312212,322112,322211,212123,212321,232121,111323,131123,131321,112313,132113,132311,211313,231113,231311,112133,112331,132131,113123,113321,133121,313121,211331,231131,213113,213311,213131,311123,311321,331121,312113,312311,332111,314111,221411,431111,111224,111422,121124,121421,141122,141221,112214,112412,122114,122411,142112,142211,241211,221114,413111,241112,134111,111242,121142,121241,114212,124112,124211,411212,421112,421211,212141,214121,412121,111143,111341,131141,114113,114311,411113,411311,113141,114131,311141,411131,211412,211214,211232,2331112'.split(',');
+function code128(txt){
+ const s=String(txt).replace(/[^\x20-\x7e]/g,'');
+ const v=[104];
+ for(let i=0;i<s.length;i++)v.push(s.charCodeAt(i)-32);
+ let sum=104;
+ for(let i=1;i<v.length;i++)sum+=v[i]*i;
+ v.push(sum%103);v.push(106);
+ let x=10,rects='';
+ v.forEach(k=>{const pat=P128[k];for(let i=0;i<pat.length;i++){const w=Number(pat[i]);if(i%2===0)rects+='<rect x="'+x+'" y="0" width="'+w+'" height="60"/>';x+=w}});
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(x+10)+' 60" preserveAspectRatio="none" style="width:100%;height:60px"><rect x="0" y="0" width="'+(x+10)+'" height="60" fill="#fff"/>'+rects+'</svg>';
+}
+const normC=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function esLocal(p){
+ const o=normC(p.origen),d=normC(p.destino);
+ return o.includes('pereira')&&(d.includes('pereira')||d.includes('dosquebradas'));
+}
+function guiaLocal(p){
+ const h=s=>String(s===null||s===undefined?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const zona=normC(p.destino).includes('dosquebradas')?'Dosquebradas':'Pereira';
+ const cod=p.servicio==='Pago contra entrega';
+ const fg=new Date().toLocaleString('es-CO');
+ const caja=(t,v,c)=>'<div class="c '+(c||'')+'"><small>'+t+'</small><b>'+v+'</b></div>';
+ const css='@page{size:100mm 150mm;margin:4mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;font-size:11px;color:#000}.g{border:2px solid #000}.f{display:flex}.c{flex:1;border:1px solid #000;padding:4px 6px;text-align:center}.c small{display:block;font-size:9px;text-transform:uppercase}.c b{display:block;font-size:12px}.l{text-align:left}.mar{background:#071d49;color:#fff;padding:6px 8px;font-weight:700;font-size:16px;flex:1;display:flex;align-items:center;gap:8px}.mar img{height:30px;background:#fff;border-radius:4px}.cod{text-align:center;font-size:18px;font-weight:700;letter-spacing:1px;margin:2px 0 6px}.bc{padding:6px 10px 0;text-align:center}';
+ const html='<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Gu\u00eda '+h(p.codigo)+'</title><style>'+css+'</style></head><body><div class="g">'
+  +'<div class="f"><div class="mar"><img src="'+location.origin+'/img/logo.webp" alt="" onerror="this.style.display=\'none\'">K&amp;C LOGISTICS</div>'+caja('Fecha generaci\u00f3n',h(fg))+'</div>'
+  +'<div class="f">'+caja('N\u00ba de gu\u00eda',h(p.codigo))+caja('Zona',h(zona))+'</div>'
+  +'<div class="f">'+caja('Remitente',h(p.vendedor))+caja('Total a recaudar',cod?h(money(p.recaudo)):'Sin recaudo')+'</div>'
+  +'<div class="f">'+caja('Celular remitente',h(p.telefono))+caja('Ciudad de origen',h(p.origen))+'</div>'
+  +'<div class="bc">'+code128(p.codigo)+'<div class="cod">'+h(p.codigo)+'</div></div>'
+  +'<div class="c l"><small>Destinatario</small><b>'+h(p.destinatario)+'</b></div>'
+  +'<div class="f">'+caja('Ciudad',h(p.destino))+caja('Servicio',h(p.servicio))+'</div>'
+  +'<div class="c l"><small>Direcci\u00f3n</small><b>'+h(p.direccion)+'</b></div>'
+  +'<div class="c l"><small>Tel\u00e9fono</small><b>'+h(p.tel_destino)+'</b></div>'
+  +'<div class="c l" style="min-height:60px"><small>Contiene</small><b>'+h(p.producto||'-')+'</b></div>'
+  +'<div class="c l" style="min-height:40px"><small>Observaciones</small></div>'
+  +'</div></body></html>';
+ const w=window.open('','_blank');
+ if(!w){alert('El navegador bloque\u00f3 la ventana. Permite las ventanas emergentes para imprimir la gu\u00eda.');return}
+ w.document.write(html);w.document.close();
+ setTimeout(()=>{w.focus();w.print()},400);
+}
+function botonGuia(p){
+ return el('div',{class:'filtros',style:'margin-top:18px'},el('button',{class:'btn',type:'button',on:{click:()=>guiaLocal(p)}},'Imprimir gu\u00eda'));
 }
 function formAdmin(p){
  const f=el('form',{class:'fa'});
