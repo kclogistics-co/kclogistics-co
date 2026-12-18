@@ -229,3 +229,8 @@ footer.pie a:hover{color:var(--blue)}
  body.in .menu-acc .ma-in{display:block}
 }
 @media(max-width:520px){header .hbtn .btn{padding:9px 16px;font-size:14px}}
+
+/* movil: ingresar dentro del menu */
+@media(max-width:900px){
+ header .hbtn{display:none!important}
+}
