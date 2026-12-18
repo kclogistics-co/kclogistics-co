@@ -2,7 +2,7 @@ const crypto = require('crypto');
 const URL_SB = process.env.SUPABASE_URL || 'https://dlguoyukskizakniphyg.supabase.co';
 const KEY = process.env.SUPABASE_SECRET_KEY || '';
 const PUB = process.env.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_aHirCNM604Bl4womluAohQ_7dKmoWl0';
-const ESTADOS = ['Solicitud recibida','Pedido recogido','En tránsito','En bodega de destino','En distribución','Entregado','Novedad','Devuelto'];
+const ESTADOS = ['Solicitud recibida','Gu\u00eda generada','Pedido recogido','En tránsito','En bodega de destino','En distribución','Entregado','Novedad','Devuelto','Gu\u00eda cancelada'];
 
 async function rest(ruta, o) {
   o = o || {};

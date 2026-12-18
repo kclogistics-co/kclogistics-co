@@ -2,10 +2,10 @@
 const C=window.KC_CONFIG;
 const db=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY);
 const $=i=>document.getElementById(i);
-const ESTADOS=['Solicitud recibida','Pedido recogido','En tránsito','En bodega de destino','En distribución','Entregado','Novedad','Devuelto'];
+const ESTADOS=['Solicitud recibida','Gu\u00eda generada','Pedido recogido','En tránsito','En bodega de destino','En distribución','Entregado','Novedad','Devuelto','Gu\u00eda cancelada'];
 const FLUJO=ESTADOS.slice(0,6);
-const CLS={'Solicitud recibida':'g','Pedido recogido':'b','En tránsito':'b','En bodega de destino':'b','En distribución':'o','Entregado':'v','Novedad':'r','Devuelto':'r'};
-const CERRADOS=['Entregado','Devuelto','Novedad'];
+const CLS={'Solicitud recibida':'g','Pedido recogido':'b','En tránsito':'b','En bodega de destino':'b','En distribución':'o','Entregado':'v','Novedad':'r','Devuelto':'r','Gu\u00eda generada':'b','Gu\u00eda cancelada':'r'};
+const CERRADOS=['Entregado','Devuelto','Novedad','Gu\u00eda cancelada'];
 let user=null,perfil=null,admin=false,pedidos=[],usuarios=[],vista='resumen',filtro={q:'',e:''};
 
 const TRANSP=[
@@ -349,7 +349,7 @@ function formAdmin(p){
   return el('label',null,l,i);
  };
  const sel=el('select',{name:'estado'},ESTADOS.map(e=>el('option',{value:e},e)));
- sel.value=p.estado;
+ sel.value=p.estado;sel.addEventListener('change',function(){var w=document.getElementById('wnov');if(w)w.style.display=sel.value==='Novedad'?'':'none'});
  const m=el('div',{class:'msg'});
  f.append(
   el('h3',null,'Gestión del pedido'),
@@ -358,7 +358,7 @@ function formAdmin(p){
    el('label',null,'Transportadora',campoTransp(p),el('datalist',{id:'lt'},TRANSP.map(t=>el('option',{value:t.n})))),
    campo('Número de guía','guia','text',p.guia),
    campo('Flete ($)','flete','number',p.flete),
-   campo('Comisión K&C ($)','comision','number',com(p))
+   campo('Comisión K&C ($)','comision','number',com(p)),el('label',{id:'wnov',style:'grid-column:1/-1'+(p.estado==='Novedad'?'':';display:none')},'Nota de la novedad (la ve el vendedor)',el('textarea',{name:'novedad_nota',rows:3,maxlength:500,placeholder:'Escribe que paso con el pedido'},p.novedad_nota||''))
   ),
   m,
   el('button',{class:'btn',type:'submit'},'Guardar cambios')
@@ -371,7 +371,7 @@ function formAdmin(p){
    estado:x.estado.value,
    transportadora:x.transp.value.trim()||null,
    guia:x.guia.value.trim()||null,
-   flete:Number(x.flete.value||0)
+   flete:Number(x.flete.value||0),novedad_nota:x.estado.value==='Novedad'?(x.novedad_nota.value.trim()||null):null
   }).eq('id',p.id);
   let err=r.error;
   if(!err){
