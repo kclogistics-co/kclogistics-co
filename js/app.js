@@ -28,11 +28,11 @@ $('formCuenta').addEventListener('submit',async e=>{
   const {data,error}=await db.auth.signUp({email,password,options:{data:{nombre:f.get('nombre')||''}}});
   if(error)aviso(n,'No se pudo crear la cuenta: '+error.message,false);
   else if(!data.session)aviso(n,'Cuenta creada. Revisa tu correo y confirma tu cuenta para ingresar.',true);
-  else{cerrar();e.target.reset()}
+  else{cerrar();e.target.reset();location.href='panel.html'}
  }else{
   const {error}=await db.auth.signInWithPassword({email,password});
   if(error)aviso(n,'Correo o contraseña incorrectos, o falta confirmar el correo.',false);
-  else{cerrar();e.target.reset()}
+  else{cerrar();e.target.reset();location.href='panel.html'}
  }
  b.disabled=false;
 });
