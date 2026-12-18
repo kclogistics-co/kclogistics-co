@@ -13,7 +13,7 @@
 <body>
 <header>
  <a href="#inicio" class="brand"><img src="img/logo.webp" alt="K&C Logistics" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="wm">K&amp;C <b>LOGISTICS</b></span></a>
- <nav id="menuNav"><a href="#servicios">Servicios</a><a href="#cobertura">Cobertura</a><a href="#pedido" class="solo-in">Crear envío</a><a href="#panel" class="solo-in">Mis pedidos</a><a href="#faq">Preguntas</a></nav>
+ <nav id="menuNav"><a href="#servicios">Servicios</a><a href="#cobertura">Cobertura</a><a href="#pedido" class="solo-in">Crear envío</a><a href="#panel" class="solo-in">Mis pedidos</a><a href="#faq">Preguntas</a><div class="menu-acc"><button type="button" class="btn ma-out" onclick="KC.abrir('register')">Crear cuenta</button><button type="button" class="btn ma-in" onclick="location.href='panel.html'">Mi panel</button><button type="button" class="btn out ma-in" onclick="KC.salir()">Salir</button></div></nav>
  <div class="hbtn">
   <span id="saludo" class="solo-in saludo"></span>
   <button class="btn out solo-out" onclick="KC.abrir('login')">Ingresar</button>
@@ -201,6 +201,14 @@
  n.addEventListener('click',function(e){if(e.target.closest('a'))cerrar()});
  document.addEventListener('keydown',function(e){if(e.key==='Escape')cerrar()});
  window.addEventListener('resize',function(){if(window.innerWidth>900)cerrar()});
+})();
+</script>
+<script>
+(function(){
+ var b=document.getElementById('burger'),n=document.getElementById('menuNav');
+ if(!b||!n)return;
+ var bs=n.querySelectorAll('.menu-acc button');
+ for(var i=0;i<bs.length;i++){bs[i].addEventListener('click',function(){n.classList.remove('abierto');b.setAttribute('aria-expanded','false')})}
 })();
 </script>
 </body>

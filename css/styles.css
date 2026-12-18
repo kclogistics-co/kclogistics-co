@@ -214,3 +214,18 @@ footer.pie a:hover{color:var(--blue)}
  body.in header nav.abierto a.solo-in{display:block}
 }
 @media(max-width:520px){.saludo{max-width:90px}}
+
+/* menu movil: acciones */
+.menu-acc{display:none}
+@media(max-width:900px){
+ header .hbtn{margin-left:auto}
+ header .hbtn .solo-in{display:none!important}
+ header .hbtn .btn.solo-out:not(.out){display:none}
+ body:not(.in) header .hbtn .out.solo-out{display:inline-block}
+ header nav.abierto{max-height:calc(100vh - 78px);overflow:auto}
+ header nav.abierto .menu-acc{display:flex;flex-direction:column;gap:10px;padding:16px 5% 20px;border-top:1px solid var(--line);background:var(--bg)}
+ .menu-acc .btn{display:none;width:100%;text-align:center;padding:13px 20px;font-size:16px}
+ body:not(.in) .menu-acc .ma-out{display:block}
+ body.in .menu-acc .ma-in{display:block}
+}
+@media(max-width:520px){header .hbtn .btn{padding:9px 16px;font-size:14px}}
