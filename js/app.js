@@ -126,7 +126,7 @@ async function rastrear(){
  }
  const p=data[0];
  const mk=(t,cl,tx)=>{const e=document.createElement(t);if(cl)e.className=cl;if(tx!==undefined&&tx!==null)e.textContent=tx;return e};
- const FL=['Solicitud recibida','Pedido recogido','En tr\u00e1nsito','En bodega de destino','En distribuci\u00f3n','Entregado'];
+ const FL=['Solicitud recibida','Gu\u00eda generada','Pedido recogido','En tr\u00e1nsito','En bodega de destino','En distribuci\u00f3n','Entregado'];
  const hist=Array.isArray(p.historial)?p.historial:[];
  const fe={};
  hist.forEach(h=>{if(!fe[h.estado])fe[h.estado]=h.fecha});

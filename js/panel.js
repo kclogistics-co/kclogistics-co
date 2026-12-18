@@ -156,7 +156,8 @@ function detalle(p){
   
   [admin?'Flete (costo transportadora)':'Costo del envío',money(admin?p.flete:p.precio_envio)]
  ];
- c.append(el('dl',null,info.map(x=>[el('dt',null,x[0]),el('dd',null,x[1])])));
+ if(p.estado==='Novedad'&&p.novedad_nota)c.append(el('div',{style:'margin:14px 0;padding:12px 14px;border-left:4px solid #c0392b;background:#fdecea;border-radius:8px;color:#16213a'},el('b',null,'Novedad: '),p.novedad_nota));
+c.append(el('dl',null,info.map(x=>[el('dt',null,x[0]),el('dd',null,x[1])])));
  if(p.imagen_url)c.append(el('img',{class:'prod',src:p.imagen_url,alt:'Producto'}));
  if(admin){c.append(enlaceGuia(p));c.append(avisos(p));c.append(formAdmin(p))}
   c.append(accionesPedido(p));
