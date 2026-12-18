@@ -9,7 +9,7 @@ let user=null,perfil=null,modo='login';
 $('wa').href='https://wa.me/'+WA+'?text='+encodeURIComponent('Hola K&C Logistics, quiero información sobre sus envíos.');
 
 function aviso(el,t,ok){el.textContent=t;el.className='note show'+(ok?'':' err')}
-function go(id){$(id).scrollIntoView({behavior:'smooth'})}
+function go(id){if(id==='pedido'&&!user){abrir('register');return}$(id).scrollIntoView({behavior:'smooth'})}
 function abrir(m){
  modo=m;$('modal').classList.add('on');
  $('tituloModal').textContent=m==='register'?'Crear cuenta':'Ingresar a mi cuenta';
@@ -46,6 +46,7 @@ async function sesion(s){
  document.body.classList.toggle('in',!!user);
  $('saludo').textContent=user?(perfil.nombre||user.email):'';
  $('panel').classList.toggle('oculto',!user);
+ $('pedido').classList.toggle('oculto',!user);
  if(user)cargar();
 }
 db.auth.getSession().then(({data})=>sesion(data.session));
