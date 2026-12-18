@@ -13,13 +13,14 @@
 <body>
 <header>
  <a href="#inicio" class="brand"><img src="img/logo.webp" alt="K&C Logistics" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="wm">K&amp;C <b>LOGISTICS</b></span></a>
- <nav><a href="#servicios">Servicios</a><a href="#cobertura">Cobertura</a><a href="#pedido" class="solo-in">Crear envío</a><a href="#panel" class="solo-in">Mis pedidos</a><a href="#faq">Preguntas</a></nav>
+ <nav id="menuNav"><a href="#servicios">Servicios</a><a href="#cobertura">Cobertura</a><a href="#pedido" class="solo-in">Crear envío</a><a href="#panel" class="solo-in">Mis pedidos</a><a href="#faq">Preguntas</a></nav>
  <div class="hbtn">
   <span id="saludo" class="solo-in saludo"></span>
   <button class="btn out solo-out" onclick="KC.abrir('login')">Ingresar</button>
   <button class="btn solo-out" onclick="KC.abrir('register')">Crear cuenta</button>
   <a class="btn solo-in" href="panel.html" style="text-decoration:none">Mi panel</a><button class="btn out solo-in" onclick="KC.salir()">Salir</button>
  </div>
+<button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menuNav"><span></span><span></span><span></span></button>
 </header>
 
 <div class="hero" id="inicio" data-kc-bg="hero_imagen">
@@ -189,6 +190,17 @@
  d.addEventListener('input',ver);
  var f=document.getElementById('formPedido');
  if(f)f.addEventListener('reset',function(){setTimeout(ver,0)});
+})();
+</script>
+<script>
+(function(){
+ var b=document.getElementById('burger'),n=document.getElementById('menuNav');
+ if(!b||!n)return;
+ function cerrar(){n.classList.remove('abierto');b.setAttribute('aria-expanded','false')}
+ b.addEventListener('click',function(){var o=n.classList.toggle('abierto');b.setAttribute('aria-expanded',o?'true':'false')});
+ n.addEventListener('click',function(e){if(e.target.closest('a'))cerrar()});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')cerrar()});
+ window.addEventListener('resize',function(){if(window.innerWidth>900)cerrar()});
 })();
 </script>
 </body>

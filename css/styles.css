@@ -197,3 +197,20 @@ footer.pie a:hover{color:var(--blue)}
 .reg .acepto{border:0;background:none;border-radius:0;padding:14px 0;align-items:flex-start;font-weight:400;font-size:14px}
 .reg .acepto a{color:var(--blue);font-weight:600}
 .reg .grid{margin-bottom:6px}
+
+/* menu hamburguesa */
+.burger{display:none}
+@media(max-width:900px){
+ header{gap:10px}
+ .burger{display:flex;flex-direction:column;justify-content:center;gap:5px;width:44px;height:44px;padding:0 11px;background:#fff;border:2px solid var(--blue);border-radius:12px;cursor:pointer;flex:none}
+ .burger span{display:block;height:3px;background:var(--navy);border-radius:2px;transition:.2s}
+ .burger[aria-expanded="true"] span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+ .burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+ .burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+ header nav{display:none}
+ header nav.abierto{display:flex;flex-direction:column;gap:0;position:absolute;top:100%;left:0;right:0;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 12px 24px rgba(7,29,73,.12)}
+ header nav.abierto a{display:block;padding:16px 5%;border-top:1px solid var(--line);font-size:17px}
+ header nav.abierto a.solo-in{display:none}
+ body.in header nav.abierto a.solo-in{display:block}
+}
+@media(max-width:520px){.saludo{max-width:90px}}
