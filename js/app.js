@@ -137,11 +137,11 @@ async function rastrear(){
  const f2=d=>new Date(d).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
  const w=mk('div','rastro');
  const cab=mk('div','rcab');
- [['N\u00famero de gu\u00eda',p.guia||'Pendiente'],['Estado',p.estado],['Origen',p.origen],['Destino',p.destino]].forEach(a=>{
+ [['C\u00f3digo',p.codigo],['Estado',p.estado],['Origen',p.origen],['Destino',p.destino]].forEach(a=>{
   const b=mk('div','rdato');b.append(mk('span',null,a[0]),mk('b',null,a[1]));cab.appendChild(b);
  });
  w.appendChild(cab);
- if(p.transportadora)w.appendChild(mk('p','rtransp','Transportadora: '+p.transportadora));
+ 
  w.appendChild(mk('h4','rtit','Seguimiento de tu env\u00edo'));
  const ol=mk('ol','rpasos');
  pasos.forEach((e,n)=>{

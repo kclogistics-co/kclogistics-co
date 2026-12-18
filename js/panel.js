@@ -125,7 +125,7 @@ const colsPed=()=>[
  ['Ruta',p=>p.origen+' a '+p.destino],
  ['Servicio',p=>p.servicio==='Pago contra entrega'?'Contra entrega':'Normal'],
  ['Recaudo',p=>Number(p.recaudo)>0?money(p.recaudo):'-'],
- ['Guía',p=>p.guia||el('span',{class:'mut'},'Pendiente')],
+ ...(admin?[['Guía',p=>p.guia||el('span',{class:'mut'},'Pendiente')]]:[]),
  ['Estado',p=>badge(p.estado)]
 ];
 
@@ -152,13 +152,13 @@ function detalle(p){
   ['Servicio',p.servicio],
   ['Valor a recaudar',money(p.recaudo)],
   ['Producto',p.producto||'-'],
-  ['Transportadora',p.transportadora||'Por asignar'],
-  ['Guía',p.guia||'Por asignar'],
+  ...(admin?[['Transportadora',p.transportadora||'Por asignar'],['Guía',p.guia||'Por asignar']]:[]),
+  
   [admin?'Flete (costo transportadora)':'Costo del envío',money(admin?p.flete:p.precio_envio)]
  ];
  c.append(el('dl',null,info.map(x=>[el('dt',null,x[0]),el('dd',null,x[1])])));
  if(p.imagen_url)c.append(el('img',{class:'prod',src:p.imagen_url,alt:'Producto'}));
- c.append(enlaceGuia(p));if(admin){c.append(avisos(p));c.append(formAdmin(p))}
+ if(admin){c.append(enlaceGuia(p));c.append(avisos(p));c.append(formAdmin(p))}
  abrir(c);
 }
 
