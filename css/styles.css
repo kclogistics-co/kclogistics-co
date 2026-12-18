@@ -157,3 +157,18 @@ footer a:hover{color:var(--gold)}
  .cover .wrap{display:flex;flex-direction:column}
  .cob-img.on{position:static;transform:none;width:100%;max-width:420px;margin-top:24px;order:9}
 }
+footer.pie{background:#e0e5ea;color:#5b6678;padding:22px 5%}
+.pie-in{max-width:1160px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap;padding-right:70px}
+.pie-logo{display:flex;align-items:center}
+.pie-logo img{height:52px}
+footer.pie .wm2{color:var(--navy);font-size:22px}
+.pie-links{flex:1;text-align:center}
+.pie-links div{display:flex;gap:24px;justify-content:center;flex-wrap:wrap}
+footer.pie a{display:inline-block;margin:0;color:#5b6678;font-size:14px}
+footer.pie a:hover{color:var(--blue)}
+.pie-links p{margin:10px 0 0;font-size:13px}
+@media(max-width:900px){.pie-in{flex-direction:column;padding-right:0;text-align:center}}
+.legal{max-width:820px;margin:40px auto;padding:0 5%;line-height:1.7;color:var(--ink)}
+.legal h1{color:var(--navy)}
+.legal h2{color:var(--navy);font-size:20px;margin-top:26px}
+.legal .volver{display:inline-block;margin-bottom:18px;color:var(--blue);text-decoration:none;font-weight:600}
