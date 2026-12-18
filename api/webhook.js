@@ -1,0 +1,21 @@
+const L = require('./_lib');
+module.exports = async (req, res) => {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido' });
+  const secreto = process.env.WEBHOOK_SECRET;
+  if (!secreto || !L.igual(req.headers['x-webhook-secret'], secreto)) return res.status(401).json({ error: 'No autorizado' });
+  if (!L.KEY) return res.status(500).json({ error: 'Falta SUPABASE_SECRET_KEY en Vercel' });
+  const b = req.body || {};
+  const guia = String(b.guia || '').trim();
+  if (!guia) return res.status(400).json({ error: 'Falta guia' });
+  const estado = L.mapearEstado(b.estado);
+  if (!estado) return res.status(422).json({ error: 'Estado no reconocido', recibido: b.estado });
+  const q = await L.rest('pedidos?guia=eq.' + encodeURIComponent(guia) + '&select=id,estado');
+  const ped = q.ok && q.data && q.data[0];
+  if (!ped) return res.status(404).json({ error: 'No hay pedido con esa guía' });
+  if (ped.estado === estado) return res.status(200).json({ ok: true, sin_cambios: true });
+  const up = await L.rest('pedidos?id=eq.' + ped.id, { method: 'PATCH', body: { estado } });
+  const p = up.ok && up.data && up.data[0];
+  if (!p) return res.status(500).json({ error: 'No se pudo actualizar' });
+  await L.avisarEstado(p, 'https://' + req.headers.host);
+  return res.status(200).json({ ok: true, codigo: p.codigo, estado });
+};
