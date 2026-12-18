@@ -8,6 +8,56 @@ const CLS={'Solicitud recibida':'g','Pedido recogido':'b','En tránsito':'b','En
 const CERRADOS=['Entregado','Devuelto','Novedad'];
 let user=null,perfil=null,admin=false,pedidos=[],usuarios=[],vista='resumen',filtro={q:'',e:''};
 
+const TRANSP=[
+ {n:'Servientrega',u:'https://www.servientrega.com/wps/portal/rastreo-envio/'},
+ {n:'Coordinadora'},{n:'Interrapidisimo'},{n:'Envia'},{n:'Deprisa'},{n:'TCC'},{n:'Mipaquete'},{n:'Otra'}
+];
+async function notificar(id){
+ try{
+  const s=await db.auth.getSession();
+  await fetch('/api/notificar',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+s.data.session.access_token},body:JSON.stringify({pedido_id:id})});
+ }catch(e){}
+}
+function telWa(t){const d=String(t||'').replace(/\D/g,'');return d.length===10?'57'+d:d}
+function wa(tel,txt){return 'https://wa.me/'+telWa(tel)+'?text='+encodeURIComponent(txt)}
+function campoTransp(p){const i=el('input',{name:'transp',type:'text',list:'lt',autocomplete:'off'});if(p.transportadora)i.value=p.transportadora;return i}
+function enlaceGuia(p){
+ const t=TRANSP.find(x=>x.n===p.transportadora);
+ if(!p.guia||!t||!t.u)return el('span');
+ return el('p',{class:'cuenta'},'Rastreo oficial de '+t.n+': ',el('a',{href:t.u,target:'_blank',rel:'noopener'},'abrir página'),' (guía '+p.guia+')');
+}
+function avisos(p){
+ const base='tu pedido '+p.codigo+' de K&C Logistics está: '+p.estado+'.'+(p.guia?' Guía '+(p.transportadora||'')+' '+p.guia+'.':'')+' Consúltalo con tu código en '+location.origin;
+ return el('div',{class:'fa'},
+  el('h3',null,'Avisos por WhatsApp'),
+  el('p',{class:'cuenta'},'Se abre WhatsApp con el mensaje listo, solo pulsas enviar.'),
+  el('div',{class:'filtros'},
+   el('a',{class:'btn',style:'text-decoration:none',href:wa(p.tel_destino,'Hola '+p.destinatario+', '+base),target:'_blank',rel:'noopener'},'Avisar al destinatario'),
+   el('a',{class:'btn',style:'text-decoration:none',href:wa(p.telefono,'Hola '+p.vendedor+', '+base),target:'_blank',rel:'noopener'},'Avisar al vendedor')));
+}
+function vConfig(){
+ const z=el('div');
+ (async()=>{
+  const r=await db.from('config').select('clave,valor');
+  const cfg={};(r.data||[]).forEach(x=>{cfg[x.clave]=Number(x.valor)});
+  const f=el('form',{class:'fa'});
+  const m=el('div',{class:'msg'});
+  const c=(l,n)=>{const i=el('input',{name:n,type:'number',step:'0.01',min:'0'});i.value=cfg[n]!==undefined?cfg[n]:0;return el('label',null,l,i)};
+  f.append(
+   el('div',{class:'g2'},c('Comisión sobre el flete (%)','comision_flete_pct'),c('Comisión fija por pedido ($)','comision_fija'),c('Comisión sobre el recaudo contra entrega (%)','comision_cod_pct')),
+   m,el('button',{class:'btn',type:'submit'},'Guardar tarifas'));
+  f.addEventListener('submit',async e=>{
+   e.preventDefault();
+   const x=f.elements;
+   const rows=['comision_flete_pct','comision_fija','comision_cod_pct'].map(k=>({clave:k,valor:Number(x[k].value||0)}));
+   const u=await db.from('config').upsert(rows);
+   m.textContent=u.error?'No se pudo guardar: '+u.error.message:'Tarifas guardadas. Se aplican a los pedidos nuevos y a los que cambien de flete.';
+   m.className='msg '+(u.error?'err':'ok');
+  });
+  z.replaceChildren(caja('Comisión automática por pedido',el('p',{class:'cuenta'},'La comisión de K&C se calcula sola al registrar el pedido y cada vez que cambia el flete. Si la escribes a mano en un pedido, se respeta.'),f));
+ })();
+ return z;
+}
 const money=n=>'$'+Number(n||0).toLocaleString('es-CO');
 const fecha=d=>new Date(d).toLocaleDateString('es-CO',{day:'2-digit',month:'short',year:'numeric'});
 const suma=(a,f)=>a.reduce((s,p)=>s+Number(f(p)||0),0);
@@ -81,7 +131,7 @@ function detalle(p){
  ];
  c.append(el('dl',null,info.map(x=>[el('dt',null,x[0]),el('dd',null,x[1])])));
  if(p.imagen_url)c.append(el('img',{class:'prod',src:p.imagen_url,alt:'Producto'}));
- if(admin)c.append(formAdmin(p));
+ c.append(enlaceGuia(p));if(admin){c.append(avisos(p));c.append(formAdmin(p))}
  abrir(c);
 }
 
@@ -100,7 +150,7 @@ function formAdmin(p){
   el('h3',null,'Gestión del pedido'),
   el('div',{class:'g2'},
    el('label',null,'Estado',sel),
-   campo('Transportadora','transp','text',p.transportadora),
+   el('label',null,'Transportadora',campoTransp(p),el('datalist',{id:'lt'},TRANSP.map(t=>el('option',{value:t.n})))),
    campo('Número de guía','guia','text',p.guia),
    campo('Flete ($)','flete','number',p.flete),
    campo('Comisión K&C ($)','comision','number',com(p))
@@ -120,12 +170,12 @@ function formAdmin(p){
   }).eq('id',p.id);
   let err=r.error;
   if(!err){
-   const r2=await db.from('comisiones').upsert({pedido_id:p.id,monto:Number(x.comision.value||0)});
+   const r2=Number(x.comision.value||0)===com(p)?{error:null}:await db.from('comisiones').upsert({pedido_id:p.id,monto:Number(x.comision.value||0)});
    err=r2.error;
   }
   b.disabled=false;
   if(err){m.textContent='No se pudo guardar: '+err.message;m.className='msg err';return}
-  await cargar();cerrar();render();
+  if(p.estado!==x.estado.value)notificar(p.id);await cargar();cerrar();render();
  });
  return f;
 }
@@ -400,11 +450,12 @@ const TIT={
  pedidos:['Pedidos','Busca, filtra y revisa cada envío'],
  nuevo:['Nuevo pedido','Registra un envío y recibe tu código de seguimiento'],
  usuarios:['Usuarios','Vendedores y administradores registrados'],
- comisiones:['Comisiones','Lo que ha ganado K&C por pedidos entregados']
+ comisiones:['Comisiones','Lo que ha ganado K&C por pedidos entregados'],config:['Configuración','Tarifas y comisiones automáticas']
 };
-const VISTAS={sitio:vSitio,resumen:vResumen,pedidos:vPedidos,nuevo:vNuevo,usuarios:vUsuarios,comisiones:vComisiones};
+const VISTAS={sitio:vSitio,resumen:vResumen,pedidos:vPedidos,nuevo:vNuevo,usuarios:vUsuarios,comisiones:vComisiones,config:vConfig};
 
-function items(){
+function items(){const b=itemsBase();if(admin&&!b.some(i=>i[0]==='config'))b.push(['config','Configuración']);return b}
+function itemsBase(){
  return admin
   ?[['resumen','Resumen'],['pedidos','Pedidos'],['usuarios','Usuarios'],['comisiones','Comisiones'],['sitio','Sitio web']]
   :[['resumen','Resumen'],['pedidos','Mis pedidos'],['nuevo','Nuevo pedido']];
