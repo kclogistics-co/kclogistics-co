@@ -28,6 +28,13 @@ try{
     e.style.backgroundPosition='center';
    }
   });
+ document.querySelectorAll('[data-kc-cob]').forEach(function(e){
+   const v=m[e.getAttribute('data-kc-cob')];
+   if(typeof v==='string'&&v.indexOf(C.SUPABASE_URL)===0){
+    e.style.backgroundImage='url("'+encodeURI(v)+'")';
+    e.classList.add('on');
+   }
+  });
  }).catch(function(){});
 }catch(e){}
 })();

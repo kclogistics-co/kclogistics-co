@@ -150,3 +150,10 @@ footer a:hover{color:var(--gold)}
  .rpasos li i{margin:0}
  .rpasos li::before{display:none}
 }
+.cover .wrap{position:relative}
+.cob-img{display:none}
+.cob-img.on{display:block;position:absolute;right:0;top:50%;transform:translateY(-50%);width:calc(100% - 790px);max-width:360px;aspect-ratio:6/5;background-size:cover;background-position:center;border-radius:18px;box-shadow:0 20px 50px #0006}
+@media(max-width:1180px){
+ .cover .wrap{display:flex;flex-direction:column}
+ .cob-img.on{position:static;transform:none;width:100%;max-width:420px;margin-top:24px;order:9}
+}

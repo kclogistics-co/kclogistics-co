@@ -316,7 +316,7 @@ function vSitio(){
   const url=guardado.hero_imagen||'';
   if(url&&url.indexOf(C.SUPABASE_URL)===0)vista.src=url;else vista.hidden=true;
   const arch=el('input',{type:'file',accept:'image/*',name:'img'});
- const SERV=[['servicio1_imagen','Servicio 1 (azul, 100%)'],['servicio2_imagen','Servicio 2 (dorado, COD)'],['servicio3_imagen','Servicio 3 (azul oscuro, 1:1)']];
+ const SERV=[['servicio1_imagen','Servicio 1 (azul, 100%)'],['servicio2_imagen','Servicio 2 (dorado, COD)'],['servicio3_imagen','Servicio 3 (azul oscuro, 1:1)'],['cobertura_imagen','Cobertura: mapa (1200 x 1000 px)']];
  const archS={},vistaS={};
  const secS=el('div',null,el('h3',null,'Im\u00e1genes de servicios (m\u00e1ximo 3 MB, horizontal, 1600 x 800 px)'));
  SERV.forEach(function(s){
