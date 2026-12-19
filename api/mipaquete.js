@@ -21,13 +21,13 @@ function ultimoEstado(b) {
     const u = b.tracking[b.tracking.length - 1];
     if (u && u.updateState) return u.updateState;
   }
-  return buscar(b, ['updatestate', 'state', 'status', 'estado']);
+  return buscar(b, ['updatestate', 'estado actual del envío', 'state', 'status', 'estado']);
 }
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido' });
   const clave = process.env.MIPAQUETE_WEBHOOK_KEY;
-  const k = (req.query && req.query.k) || '';
+  const k = req.headers['x-webhook-key'] || (req.query && req.query.k) || '';
   if (!clave || !L.igual(k, clave)) return res.status(401).json({ error: 'No autorizado' });
   if (!L.KEY) return res.status(500).json({ error: 'Falta SUPABASE_SECRET_KEY' });
 
@@ -35,22 +35,37 @@ module.exports = async (req, res) => {
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = { texto: b }; } }
   b = b || {};
 
-  const guia = String(buscar(b, ['guidenumber', 'guide', 'guia', 'guianumber', 'trackingnumber']) || '').trim();
+  const guia = String(buscar(b, ['guidenumber', 'guianumber', 'número de guía', 'numero de guia', 'guide', 'guia', 'trackingnumber']) || '').trim();
+  const mpc = String(buscar(b, ['mpcode', 'código mipaquete', 'codigo mipaquete', 'mipaquetecode']) || '').trim();
   const texto = ultimoEstado(b);
   const estado = L.mapearEstado(texto);
-  let resultado = 'sin guia en el mensaje';
+  let resultado = 'sin guia ni codigo en el mensaje';
 
-  if (guia) {
-    const q = await L.rest('pedidos?guia=eq.' + encodeURIComponent(guia) + '&select=id,estado');
-    const ped = q.ok && q.data && q.data[0];
-    if (!ped) resultado = 'no hay pedido con la guia ' + guia;
-    else if (!estado) resultado = 'estado no reconocido: ' + texto;
-    else if (ped.estado === estado) resultado = 'sin cambios (' + estado + ')';
+  let ped = null;
+  if (guia && !/no disponible/i.test(guia)) {
+    const q = await L.rest('pedidos?guia=eq.' + encodeURIComponent(guia) + '&select=id,estado,guia');
+    ped = q.ok && q.data && q.data[0];
+  }
+  if (!ped && mpc) {
+    const q = await L.rest('pedidos?mp_code=eq.' + encodeURIComponent(mpc) + '&select=id,estado,guia');
+    ped = q.ok && q.data && q.data[0];
+  }
+
+  if (guia || mpc) {
+    if (!ped) resultado = 'no hay pedido con guia ' + guia + ' ni codigo ' + mpc;
     else {
-      const up = await L.rest('pedidos?id=eq.' + ped.id, { method: 'PATCH', body: { estado } });
-      const p = up.ok && up.data && up.data[0];
-      if (p) { await L.avisarEstado(p, 'https://' + req.headers.host); resultado = 'actualizado a ' + estado; }
-      else resultado = 'no se pudo actualizar';
+      const parche = {};
+      if (estado && estado !== ped.estado) parche.estado = estado;
+      if (guia && !/no disponible/i.test(guia) && !ped.guia) parche.guia = guia;
+      if (!Object.keys(parche).length) resultado = estado ? 'sin cambios (' + estado + ')' : 'estado sin cambio en el panel: ' + texto;
+      else {
+        const up = await L.rest('pedidos?id=eq.' + ped.id, { method: 'PATCH', body: parche });
+        const p = up.ok && up.data && up.data[0];
+        if (p) {
+          if (parche.estado) await L.avisarEstado(p, 'https://' + req.headers.host);
+          resultado = 'actualizado: ' + JSON.stringify(parche);
+        } else resultado = 'no se pudo actualizar';
+      }
     }
   }
 
