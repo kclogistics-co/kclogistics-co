@@ -57,7 +57,7 @@ function contenido(p,dO,dD,sec){
  const lista=el('div');
  let elegido=null;
  const sel=el('select',{name:'pago'},el('option',{value:'101'},'Pagar con mi saldo de mipaquete'),el('option',{value:'102'},'Descontar el envío del recaudo'));
- const rec=el('input',{type:'checkbox',name:'recoger'});
+ const rec=el('input',{type:'checkbox',name:'recoger',style:'width:auto;padding:0;margin:0;flex:none'});
  const bCot=el('button',{class:'btn out',type:'button'},'Cotizar');
  const bCrear=el('button',{class:'btn',type:'button',disabled:'disabled'},'Generar guía');
  f.append(
@@ -87,7 +87,7 @@ function contenido(p,dO,dD,sec){
   if(!l.length){aviso(m,'Mipaquete no tiene transportadoras para esta ruta.',false);return}
   lista.replaceChildren(el('p',{class:'cuenta'},'Elige una opción. El costo para K&C incluye la comisión de recaudo si el pedido es contra entrega.'),
    ...l.map(o=>{
-    const r=el('input',{type:'radio',name:'emp'});
+    const r=el('input',{type:'radio',name:'emp',style:'width:auto;padding:0;margin:0;flex:none'});
     r.addEventListener('change',()=>{elegido=o.id;bCrear.disabled=false});
     const dias=Math.max(1,Math.ceil((Number(o.minutos)||1440)/1440));
     return el('label',{style:'flex-direction:row;align-items:center;gap:8px;padding:8px 0'},r,o.empresa+' - '+money(o.costo)+(o.comision?' + recaudo '+money(o.comision):'')+' - '+dias+' día(s) - calificación '+(o.score||'-'));
