@@ -50,7 +50,10 @@ module.exports = async (req, res) => {
   if (!L.KEY) return res.status(500).json({ error: 'Falta SUPABASE_SECRET_KEY en Vercel' });
   if (!process.env.MIPAQUETE_API_KEY) return res.status(500).json({ error: 'Falta MIPAQUETE_API_KEY en Vercel' });
   const u = await L.usuarioDe(req);
-  if (!u || !(await L.esAdmin(u.id))) return res.status(403).json({ error: 'No autorizado' });
+  if (!u) return res.status(401).json({ error: 'Supabase no reconocio tu sesion. Cierra sesion y vuelve a ingresar.' });
+  const ad = await L.rest('profiles?id=eq.' + encodeURIComponent(u.id) + '&select=rol');
+  if (!ad.ok) return res.status(500).json({ error: 'Supabase rechazo la clave secreta del servidor (codigo ' + ad.status + ').' });
+  if (!(ad.data && ad.data[0] && ad.data[0].rol === 'admin')) return res.status(403).json({ error: 'Esta cuenta no tiene rol de administrador.' });
 
   const d = req.body || {};
   const id = String(d.pedido_id || '');
