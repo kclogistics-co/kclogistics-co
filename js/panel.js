@@ -244,19 +244,22 @@ function esLocal(p){
  const o=normC(p.origen),d=normC(p.destino);
  return o.includes('pereira')&&(d.includes('pereira')||d.includes('dosquebradas'));
 }
+function urlSeg(c){return location.origin+'/?codigo='+encodeURIComponent(c)}
+function qrObj(c){try{if(typeof qrcode!=='function')return null;const q=qrcode(0,'L');q.addData(urlSeg(c));q.make();return q}catch(e){return null}}
+function qrHtml(c){const q=qrObj(c);if(!q)return '';return '<div class="qr">'+q.createSvgTag(3,9)+'<small>Escanea para rastrear</small></div>'}
 function guiaLocal(p){
  const h=s=>String(s===null||s===undefined?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
  const zona=String(p.destino||'').trim()||'-';
  const cod=p.servicio==='Pago contra entrega';
  const fg=new Date().toLocaleString('es-CO');
  const caja=(t,v,c)=>'<div class="c '+(c||'')+'"><small>'+t+'</small><b>'+v+'</b></div>';
- const css='@page{size:100mm 150mm;margin:4mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;font-size:11px;color:#000}.g{border:2px solid #000}.f{display:flex}.c{flex:1;border:1px solid #000;padding:4px 6px;text-align:center}.c small{display:block;font-size:9px;text-transform:uppercase}.c b{display:block;font-size:12px}.l{text-align:left}.mar{background:#071d49;color:#fff;padding:6px 8px;font-weight:700;font-size:16px;flex:1;display:flex;align-items:center;gap:8px}.mar img{height:30px;background:#fff;border-radius:4px}.cod{text-align:center;font-size:18px;font-weight:700;letter-spacing:1px;margin:2px 0 6px}.bc{padding:6px 10px 0;text-align:center}';
+ const css='@page{size:100mm 150mm;margin:4mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;font-size:11px;color:#000}.g{border:2px solid #000}.f{display:flex}.c{flex:1;border:1px solid #000;padding:4px 6px;text-align:center}.c small{display:block;font-size:9px;text-transform:uppercase}.c b{display:block;font-size:12px}.l{text-align:left}.mar{background:#071d49;color:#fff;padding:6px 8px;font-weight:700;font-size:16px;flex:1;display:flex;align-items:center;gap:8px}.mar img{height:30px;background:#fff;border-radius:4px}.cod{text-align:center;font-size:18px;font-weight:700;letter-spacing:1px;margin:2px 0 6px}.bc{padding:6px 10px 0;text-align:center}.qr{flex:none;text-align:center}.qr svg{width:74px;height:74px;display:block;margin:0 auto}.qr small{display:block;font-size:7px}';
  const html='<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Gu\u00eda '+h(p.codigo)+'</title><style>'+css+'</style></head><body><div class="g">'
   +'<div class="f"><div class="mar"><img src="'+location.origin+'/img/logo.webp" alt="" onerror="this.style.display=\'none\'">K&amp;C LOGISTICS</div>'+caja('Fecha generaci\u00f3n',h(fg))+'</div>'
   +'<div class="f">'+caja('N\u00ba de gu\u00eda',h(p.codigo))+caja('Zona',h(zona))+'</div>'
   +'<div class="f">'+caja('Remitente',h(p.vendedor))+caja('Total a recaudar',cod?h(money(p.recaudo)):'Sin recaudo')+'</div>'
   +'<div class="f">'+caja('Celular remitente',h(p.telefono))+caja('Ciudad de origen',h(p.origen))+'</div>'
-  +'<div class="bc">'+code128(p.codigo)+'<div class="cod">'+h(p.codigo)+'</div></div>'
+  +'<div class="bc" style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0">'+code128(p.codigo)+'<div class="cod">'+h(p.codigo)+'</div></div>'+qrHtml(p.codigo)+'</div>'
   +'<div class="c l"><small>Destinatario</small><b>'+h(p.destinatario)+'</b></div>'
   +'<div class="f">'+caja('Ciudad',h(p.destino))+caja('Servicio',h(p.servicio))+'</div>'
   +'<div class="c l"><small>Direcci\u00f3n</small><b>'+h(p.direccion)+'</b></div>'
@@ -316,10 +319,11 @@ function dibujarGuia(p,logo){
  let sum=104;for(let i=1;i<v.length;i++)sum+=v[i]*i;
  v.push(sum%103);v.push(106);
  let tw=20;v.forEach(k=>{String(P128[k]).split('').forEach(d=>{tw+=Number(d)})});
- const esc=(IW-60)/tw;let x=M+30+10*esc;
+ const esc=(IW-250)/tw;let x=M+30+10*esc;
  g.fillStyle='#000';
  v.forEach(k=>{const pat=String(P128[k]);for(let i=0;i<pat.length;i++){const w=Number(pat[i])*esc;if(i%2===0)g.fillRect(x,y+14,w,120);x+=w}});
- txt(p.codigo,W/2,y+174,34,true,'#000','center');
+ txt(p.codigo,W/2-60,y+174,34,true,'#000','center');
+  {const qr=qrObj(p.codigo);if(qr){const n=qr.getModuleCount(),c=Math.max(1,Math.floor(150/n)),sz=c*n,ox=W-M-sz-14,oy=y+14;g.fillStyle='#fff';g.fillRect(ox-6,oy-6,sz+12,sz+12);g.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(qr.isDark(r,k))g.fillRect(ox+k*c,oy+r*c,c,c);txt('ESCANEA',ox+sz/2,oy+sz+18,14,true,'#000','center')}}
  y+=190;
  bloque(M,y,IW,80,'Destinatario',p.destinatario);y+=80;
  celda(M,y,mitad,80,'Ciudad',p.destino);celda(M+mitad,y,mitad,80,'Servicio',p.servicio);y+=80;
