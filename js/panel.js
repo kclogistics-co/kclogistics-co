@@ -161,7 +161,7 @@ c.append(el('dl',null,info.map(x=>[el('dt',null,x[0]),el('dd',null,x[1])])));
  if(p.imagen_url)c.append(el('img',{class:'prod',src:p.imagen_url,alt:'Producto'}));
  if(admin){c.append(enlaceGuia(p));c.append(avisos(p));c.append(formAdmin(p))}
   c.append(accionesPedido(p));
- if(esLocal(p))c.append(botonGuia(p));
+ c.append(botonGuia(p));
   abrir(c);
 }
 
@@ -246,7 +246,7 @@ function esLocal(p){
 }
 function guiaLocal(p){
  const h=s=>String(s===null||s===undefined?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
- const zona=normC(p.destino).includes('dosquebradas')?'Dosquebradas':'Pereira';
+ const zona=String(p.destino||'').trim()||'-';
  const cod=p.servicio==='Pago contra entrega';
  const fg=new Date().toLocaleString('es-CO');
  const caja=(t,v,c)=>'<div class="c '+(c||'')+'"><small>'+t+'</small><b>'+v+'</b></div>';
@@ -300,7 +300,7 @@ function dibujarGuia(p,logo){
   lineas(val,w-24,24,true).slice(0,5).forEach((l,i)=>txt(l,x+12,y+56+i*32,24,true,'#000','left'));
  };
  const cod=p.servicio==='Pago contra entrega';
- const zona=normC(p.destino).includes('dosquebradas')?'Dosquebradas':'Pereira';
+ const zona=String(p.destino||'').trim()||'-';
  const mitad=IW/2;
  let y=M;
  g.fillStyle='#071d49';g.fillRect(M,y,mitad,80);g.strokeRect(M,y,mitad,80);
